@@ -15,7 +15,7 @@ function Splash({onDone}:{onDone:()=>void}) {
 
 export default function App() {
   const [page,setPage]=useState<Page>('Home'),[menu,setMenu]=useState(false),[modal,setModal]=useState(false),[auth,setAuth]=useState(false),[signup,setSignup]=useState(false),[showPassword,setShowPassword]=useState(false),[name,setName]=useState(''),[url,setUrl]=useState(''),[sent,setSent]=useState(false),[search,setSearch]=useState(''),[splash,setSplash]=useState(true),[online,setOnline]=useState(navigator.onLine),[retrying,setRetrying]=useState(false);
-  useEffect(()=>{const on=()=>setOnline(true),off=()=>setOnline(false);window.addEventListener('online',on);window.addEventListener('offline',off);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',off)}},[]);
+  useEffect(()=>{const on=()=>setOnline(true),off=()=>setOnline(false);let wasHidden=false;const visibility=()=>{if(document.visibilityState==='hidden')wasHidden=true;else if(wasHidden){setSplash(true);wasHidden=false}};window.addEventListener('online',on);window.addEventListener('offline',off);document.addEventListener('visibilitychange',visibility);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',off);document.removeEventListener('visibilitychange',visibility)}},[]);
   const finishSplash=()=>setSplash(false);
   const go=(p:Page)=>{setPage(p);setMenu(false);window.scrollTo({top:0,behavior:'smooth'})};
   const retry=()=>{setRetrying(true);setOnline(navigator.onLine);window.setTimeout(()=>setRetrying(false),650)};
