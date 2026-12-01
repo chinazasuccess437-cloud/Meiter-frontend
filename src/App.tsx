@@ -1,4 +1,4 @@
-import {useState} from 'react';import {Activity,ArrowRight,BarChart3,Bell,CheckCircle2,Compass,FilePlus2,Home,Lightbulb,Menu,Plus,Rocket,Search,ShieldCheck,Sparkles,Trophy,Users,X,Target,UserRound,ChartNoAxesCombined} from 'lucide-react';
+import {useState} from 'react';import {ArrowRight,BarChart3,Bell,CheckCircle2,Compass,FilePlus2,Home,Lightbulb,Menu,Plus,Rocket,Search,ShieldCheck,Sparkles,Trophy,Users,X,Target,UserRound,ChartNoAxesCombined} from 'lucide-react';
 type Page='Home'|'Explore'|'Leaderboard'|'Insights'|'About';
 const pages:Page[]=['Home','Explore','Leaderboard','Insights','About'];
 function Brand(){return <div className="brand"><span className="mark">M</span>Meiter</div>}
