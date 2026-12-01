@@ -9,7 +9,7 @@ function Empty({title,copy}:{title:string;copy:string}) { return <div className=
 function SkeletonCard() { return <div className="skeleton-card"><span className="sk-avatar shimmer"/><div className="sk-lines"><i className="shimmer"/><i className="shimmer short"/></div><div className="sk-media shimmer"/></div>; }
 
 function Splash({onDone}:{onDone:()=>void}) {
-  useEffect(()=>{const t=window.setTimeout(onDone,5200);return()=>window.clearTimeout(t)},[onDone]);
+  useEffect(()=>{const t=window.setTimeout(onDone,5850);return()=>window.clearTimeout(t)},[onDone]);
   return <div className="splash-screen"><div className="splash-aura"/><div className="splash-stage"><div className="iris iris-one"/><div className="iris iris-two"/><div className="iris iris-three"/><div className="splash-core"><img src="/meiter-icon.svg" alt="Meiter"/></div></div><h1>Meiter</h1><p className="splash-status">Preparing your space<span className="loading-dots">...</span></p><span className="splash-ready">Ready</span></div>;
 }
 
