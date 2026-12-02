@@ -39,8 +39,7 @@ export default function App() {
   <header className="topbar">
    <button className="icon mobile-menu" onClick={()=>setMenu(!menu)} aria-label="Open menu">{menu?<X/>:<Menu/>}</button>
    <button className="brand-button" onClick={()=>go('Home')}><Brand/></button>
-   <nav className="nav"><button className="nav-item qorvex-nav" onClick={()=>setQorvexOpen(true)}><QorvexMark/> Qorvex</button></nav>
-   <label className="search"><Search/><input placeholder="Search apps, founders..." /></label>
+    <label className="search"><Search/><input placeholder="Search apps, founders..." /></label>
    <button className="icon" aria-label="Notifications" onClick={()=>setNotificationsOpen(true)}><Bell/></button>
    <button className="profile-trigger" onClick={async()=>{if(token()){try{await loadProfile();setProfileOpen(true);}catch(e){setProfileMessage(e instanceof Error?e.message:'Profile unavailable.');setProfileOpen(true);}}else{setAuth(true);setAuthMessage('');}}} aria-label="Account">{profile?.profileImageUrl?<img className="header-avatar" src={profile.profileImageUrl} alt="Profile"/>:<UserRound/>}<span>{signedInName||'Sign in'}</span></button>
   </header>
