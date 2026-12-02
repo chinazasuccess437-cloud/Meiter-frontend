@@ -55,3 +55,69 @@
 .splash-status{position:relative;animation:status-hide .35s ease 4.5s forwards}.splash-status:after{content:"Ready";position:absolute;inset:0;opacity:0;color:#a7f3d0;animation:status-ready .45s ease 4.5s forwards}@keyframes status-hide{to{opacity:0}}@keyframes status-ready{to{opacity:1}}
 
 .form-message{margin:0;padding:10px 12px;border-radius:10px;font-size:11px;line-height:1.5}.form-message.error{background:#fff0f0;color:#a12626;border:1px solid #ffd4d4}.form-message.success-message{background:#ecfff5;color:#176b45;border:1px solid #c6f2dc}.auth-modal button:disabled{opacity:.65;cursor:wait}
+
+/* Qorvex + navigation additions */
+.qorvex-mark{width:25px;height:25px;border-radius:8px;object-fit:cover;flex:0 0 auto}
+.qorvex-nav{display:flex;align-items:center;gap:8px}
+.qorvex-nav .qorvex-mark{width:26px;height:26px}
+.menu-backdrop{position:fixed;inset:0;background:#08071c66;z-index:30}
+.menu-drawer{position:absolute;left:0;top:0;bottom:0;width:min(310px,86vw);background:#fff;padding:20px;box-shadow:12px 0 40px #0002;display:flex;flex-direction:column;gap:8px}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid #eee}
+.drawer-link{border:0;background:#f7f6fb;border-radius:12px;padding:13px 14px;text-align:left;font-weight:700;color:#29243d;display:flex;align-items:center;gap:10px}
+.drawer-link .qorvex-mark{width:22px;height:22px}
+.bottom-nav{position:fixed;z-index:20;bottom:12px;left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));height:68px;padding:6px 12px;display:flex;align-items:center;justify-content:space-around;background:#fff;border:1px solid #e9e6f2;border-radius:22px;box-shadow:0 12px 40px #20154b20}
+.bottom-nav button{border:0;background:none;color:#77758b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:54px;font-size:10px}
+.bottom-nav button svg{width:20px;height:20px}
+.bottom-nav button.selected{color:#6330ed}
+.bottom-nav .bottom-plus{width:54px;height:54px;border-radius:18px;background:linear-gradient(140deg,#793cff,#4c20dc);color:white;margin-top:-25px;box-shadow:0 7px 18px #632cff55}
+.bottom-nav .bottom-plus svg{width:26px;height:26px}
+.bottom-nav .bottom-plus small{font-size:9px}
+.shell{padding-bottom:100px}
+footer{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+footer button{border:0;background:none;color:#6032ed;font-weight:700;font-size:11px}
+.qorvex-promo{display:flex;align-items:center;gap:12px;padding:13px;border-radius:13px;background:#f7f8ff}
+.qorvex-promo .qorvex-mark{width:48px;height:48px;border-radius:13px}
+.qorvex-promo p{margin:4px 0 0;font-size:11px;color:#77758b}
+.qorvex-promo .link{margin-left:auto}
+.qorvex-backdrop{position:fixed;inset:0;z-index:60;background:#08071c66;display:flex;justify-content:flex-end}
+.qorvex-panel{width:min(470px,100vw);height:100%;background:#f8f8fc;display:flex;flex-direction:column;box-shadow:-15px 0 45px #0002}
+.qorvex-header{height:72px;flex:0 0 72px;background:#fff;border-bottom:1px solid #eceaf3;display:flex;align-items:center;gap:12px;padding:0 18px}
+.qorvex-header>.qorvex-mark{width:42px;height:42px;border-radius:12px}
+.qorvex-header div{display:flex;flex-direction:column;gap:3px;flex:1}
+.qorvex-header b{font:700 17px 'Space Grotesk'}
+.qorvex-header small{font-size:10px;color:#77758b}
+.qorvex-messages{flex:1;overflow:auto;padding:18px 14px;display:flex;flex-direction:column;gap:14px}
+.chat-row{display:flex;align-items:flex-start;gap:8px;max-width:94%}
+.chat-row.user{align-self:flex-end;flex-direction:row-reverse}
+.chat-avatar{width:29px;height:29px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:0 0 auto}
+.chat-avatar svg{width:16px;height:16px}
+.chat-avatar .qorvex-mark{width:29px;height:29px;border-radius:9px}
+.chat-bubble{background:#fff;border:1px solid #eceaf3;border-radius:4px 15px 15px 15px;padding:11px 13px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:#28243b}
+.chat-row.user .chat-bubble{background:#6330ed;color:#fff;border:0;border-radius:15px 4px 15px 15px}
+.chat-attachment{display:flex;align-items:center;gap:5px;margin-top:8px;opacity:.8;font-size:10px}
+.chat-attachment svg{width:13px;height:13px}
+.typing{color:#77758b;font-style:italic}
+.qorvex-compose{background:#fff;border-top:1px solid #eceaf3;padding:12px 14px max(14px,env(safe-area-inset-bottom))}
+.qorvex-compose form{border:1px solid #e4e1ef;border-radius:15px;padding:9px}
+.qorvex-compose textarea{width:100%;border:0;resize:vertical;outline:0;font:13px 'DM Sans';min-height:44px}
+.compose-actions{display:flex;align-items:center;gap:8px}
+.compose-actions button{width:34px;height:34px;border:0;border-radius:10px;background:#f3f1fa;color:#51466e;display:grid;place-items:center}
+.compose-actions button svg{width:17px;height:17px}
+.compose-actions small{font-size:10px;color:#89869a;flex:1}
+.compose-actions .send-qorvex{background:#6330ed;color:#fff}
+.compose-actions .send-qorvex:disabled{opacity:.45}
+.attached-file{display:flex;align-items:center;gap:7px;background:#f3f1fa;padding:7px 10px;border-radius:9px;font-size:11px;margin-bottom:8px}
+.attached-file button{margin-left:auto;border:0;background:none}
+.record-error{display:block;color:#c43b50;font-size:11px;margin:0 0 7px}
+.terms-check{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:8px;font-size:11px!important;line-height:1.5}
+.terms-check input{width:16px!important;height:16px;margin-top:2px}
+.terms-check button{border:0;background:none;padding:0;color:#6032ed;font-weight:700}
+.policy-modal{max-height:85vh;overflow:auto}
+.policy-modal h2{margin:0 30px 6px 0}
+.policy-modal h3{font-size:13px;margin:18px 0 5px}
+.policy-modal p{font-size:12px;line-height:1.65;color:#666276}
+.policy-date{font-size:10px!important;color:#9692a5!important}
+.form-message{font-size:12px;line-height:1.5;padding:10px;border-radius:10px;background:#f2efff;color:#4c2db4}
+.form-message.error{background:#fff0f1;color:#a12d40}
+.form-message.success-message{background:#effaf4;color:#176c43}
+@media(max-width:760px){.shell{padding:9px 10px 95px}.topbar{height:60px;padding:0 12px;gap:10px;border-radius:14px}.mobile-menu{display:block}.topbar>.nav{display:flex;margin-left:auto}.topbar>.nav .nav-item:not(.qorvex-nav){display:none}.search{width:34px;height:36px;padding:0;justify-content:center;margin-left:auto;background:none;border:0}.search input{display:none}.profile-trigger span{display:none}.profile-trigger{padding:8px}.hero{padding:27px 22px;min-height:320px}.trophy-art{opacity:.22;right:-4%;width:48%}.dashboard{grid-template-columns:1fr}.bottom-nav{bottom:max(8px,env(safe-area-inset-bottom))}.qorvex-panel{width:100vw}.qorvex-backdrop{background:#fff}.qorvex-header{height:64px;flex-basis:64px}footer{padding-bottom:12px}footer>span:nth-child(2){display:none}}
