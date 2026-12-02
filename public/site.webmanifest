@@ -3,9 +3,11 @@
   "name": "Meiter",
   "short_name": "Meiter",
   "description": "Discover, evaluate and rank promising apps.",
-  "start_url": "/",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
   "background_color": "#100b2d",
   "theme_color": "#6d3be8",
   "icons": [
@@ -13,7 +15,13 @@
       "src": "/meiter-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/meiter-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }
