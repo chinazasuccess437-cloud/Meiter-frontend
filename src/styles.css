@@ -53,3 +53,5 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.splash-screen{animation:none}.splash-ready{display:none}.splash-core:after{display:none}}
 
 .splash-status{position:relative;animation:status-hide .35s ease 4.5s forwards}.splash-status:after{content:"Ready";position:absolute;inset:0;opacity:0;color:#a7f3d0;animation:status-ready .45s ease 4.5s forwards}@keyframes status-hide{to{opacity:0}}@keyframes status-ready{to{opacity:1}}
+
+.form-message{margin:0;padding:10px 12px;border-radius:10px;font-size:11px;line-height:1.5}.form-message.error{background:#fff0f0;color:#a12626;border:1px solid #ffd4d4}.form-message.success-message{background:#ecfff5;color:#176b45;border:1px solid #c6f2dc}.auth-modal button:disabled{opacity:.65;cursor:wait}
