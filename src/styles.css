@@ -129,3 +129,5 @@ footer button{border:0;background:none;color:#6032ed;font-weight:700;font-size:1
 .notification-item p{margin:5px 0;font-size:11px;line-height:1.5}
 .notification-item small{display:block;font-size:10px;color:#89869a}
 .notification-item .link{margin-top:6px;padding:0}
+
+.topbar .mobile-menu{display:block;flex:0 0 auto}
