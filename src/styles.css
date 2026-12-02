@@ -146,3 +146,6 @@ footer button{border:0;background:none;color:#6032ed;font-weight:700;font-size:1
 .profile-history article p{font-size:12px;margin:6px 0 0}
 .forgot-link{display:block;margin:0 0 8px auto}
 .terms-hint{display:block;color:#77758b;font-size:11px;margin:0 0 10px}
+
+/* Qorvex chat media polish */
+.chat-avatar img{width:29px;height:29px;border-radius:10px;object-fit:cover}.voice-note-preview{display:block;width:100%;max-width:320px;height:38px;margin:0 0 9px;border-radius:10px}
