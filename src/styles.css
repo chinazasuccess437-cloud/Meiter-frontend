@@ -131,3 +131,18 @@ footer button{border:0;background:none;color:#6032ed;font-weight:700;font-size:1
 .notification-item .link{margin-top:6px;padding:0}
 
 .topbar .mobile-menu{display:block;flex:0 0 auto}
+
+.header-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #e8e1ff}
+.profile-photo-area{display:flex;align-items:center;flex-direction:column;gap:9px;padding:14px 0 20px}
+.profile-photo{width:94px;height:94px;object-fit:cover;border-radius:50%;border:3px solid #e8e1ff}
+.profile-photo-placeholder{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;background:#f0edfa;color:#6c39ef}
+.profile-photo-placeholder svg{width:40px;height:40px}
+.profile-upload{color:#5d35da;border-color:#d8caff;background:white}
+.profile-photo-area small,.profile-history small{font-size:11px;color:#858196}
+.profile-history{display:flex;flex-direction:column;gap:9px;max-height:220px;overflow:auto}
+.profile-history article{padding:10px 12px;border:1px solid #eeeaf6;border-radius:10px}
+.profile-history article b{display:block;font-size:12px}
+.profile-history article small{display:block;margin-top:4px}
+.profile-history article p{font-size:12px;margin:6px 0 0}
+.forgot-link{display:block;margin:0 0 8px auto}
+.terms-hint{display:block;color:#77758b;font-size:11px;margin:0 0 10px}
