@@ -121,3 +121,11 @@ footer button{border:0;background:none;color:#6032ed;font-weight:700;font-size:1
 .form-message.error{background:#fff0f1;color:#a12d40}
 .form-message.success-message{background:#effaf4;color:#176c43}
 @media(max-width:760px){.shell{padding:9px 10px 95px}.topbar{height:60px;padding:0 12px;gap:10px;border-radius:14px}.mobile-menu{display:block}.topbar>.nav{display:flex;margin-left:auto}.topbar>.nav .nav-item:not(.qorvex-nav){display:none}.search{width:34px;height:36px;padding:0;justify-content:center;margin-left:auto;background:none;border:0}.search input{display:none}.profile-trigger span{display:none}.profile-trigger{padding:8px}.hero{padding:27px 22px;min-height:320px}.trophy-art{opacity:.22;right:-4%;width:48%}.dashboard{grid-template-columns:1fr}.bottom-nav{bottom:max(8px,env(safe-area-inset-bottom))}.qorvex-panel{width:100vw}.qorvex-backdrop{background:#fff}.qorvex-header{height:64px;flex-basis:64px}footer{padding-bottom:12px}footer>span:nth-child(2){display:none}}
+
+.notification-list{display:flex;flex-direction:column;gap:9px;max-height:52vh;overflow:auto;margin:12px 0}
+.notification-item{padding:12px;border:1px solid #eceaf3;border-radius:12px;background:#faf9ff}
+.notification-item.read{opacity:.7}
+.notification-item b{font-size:12px}
+.notification-item p{margin:5px 0;font-size:11px;line-height:1.5}
+.notification-item small{display:block;font-size:10px;color:#89869a}
+.notification-item .link{margin-top:6px;padding:0}
