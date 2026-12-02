@@ -1,5 +1,5 @@
-const CACHE_NAME = 'meiter-shell-v2';
-const APP_SHELL = ['/', '/site.webmanifest', '/meiter-icon.svg', '/meiter-192.png', '/meiter-512.png'];
+const CACHE_NAME = 'meiter-shell-v3';
+const APP_SHELL = ['/', '/site.webmanifest', '/meiter-icon.svg', '/meiter-192.svg', '/meiter-512.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
