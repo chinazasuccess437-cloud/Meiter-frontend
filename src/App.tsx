@@ -48,8 +48,8 @@ function App() {
     return () => { live = false; };
   }, []);
 
-  const title = section === "Dashboard" ? "Welcome back, Chinaza!" : section;\n  const visibleNav = nav.filter(item => item.label.toLowerCase().includes(search.toLowerCase()));
-  const filteredNav = useMemo(() => nav.filter(item => item.label.toLowerCase().includes(search.toLowerCase())), [search]);
+  const title = section === "Dashboard" ? "Welcome back, Chinaza!" : section;
+  const visibleNav = nav.filter(item => item.label.toLowerCase().includes(search.toLowerCase()));
   const saveDraft = () => { if (!draft.trim()) return; setSaved(true); setNotice("Draft saved in this session. Connect your account and storage to sync it."); setComposerOpen(false); };
   const addKnowledge = () => { if (!knowledge.trim()) return; setKnowledgeItems(old => [...old, knowledge.trim()]); setKnowledge(""); setNotice("Knowledge note added to this session. Persistent storage will be enabled with account setup."); };
 
