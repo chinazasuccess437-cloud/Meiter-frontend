@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity, BarChart3, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
   CircleHelp, Clock3, Command, Heart, Home, Menu, MessageCircle, Pencil,
@@ -68,7 +68,7 @@ function App() {
         {section==="Dashboard" && <>
           <section className="metrics-grid">
             <Metric icon={FileText} label="Total Posts" value={data.connected?String(data.totals.posts):"—"} trend={data.connected?"Synced from X":"Connect X to view"} tone="blue"/>
-            <Metric icon={UsersIcon} label="Total Engagement" value={data.connected?String(data.totals.engagement):"—"} trend={data.connected?"Synced from X":"No analytics imported"} tone="purple"/>
+            <Metric icon={UsersRound} label="Total Engagement" value={data.connected?String(data.totals.engagement):"—"} trend={data.connected?"Synced from X":"No analytics imported"} tone="purple"/>
             <Metric icon={TrendingUp} label="Impressions" value={data.connected?String(data.totals.impressions):"—"} trend={data.connected?"Synced from X":"No analytics imported"} tone="green"/>
             <article className="metric-card usage-card"><div className="metric-top"><span className="metric-icon yellow"><Zap size={20}/></span><span className="metric-label">API Usage</span></div><strong>{data.usage.used===null?"—":`${data.usage.used}%`}</strong><small className="metric-note">{data.usage.status}</small><div className="usage-ring"><span><Zap size={18}/></span></div></article>
           </section>
