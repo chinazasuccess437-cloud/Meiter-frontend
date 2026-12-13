@@ -38,6 +38,33 @@ function App() {
   const [knowledge, setKnowledge] = useState("");
   const [knowledgeItems, setKnowledgeItems] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
+  const [authToken, setAuthToken] = useState(() => sessionStorage.getItem("meiter_session") || "");
+  const [xConnecting, setXConnecting] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const ticket = params.get("xLoginTicket");
+    if (ticket) {
+      setXConnecting(true);
+      fetch(`${API}/api/auth/x/exchange`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket })
+      }).then(async response => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "X sign-in failed.");
+        sessionStorage.setItem("meiter_session", payload.token);
+        setAuthToken(payload.token);
+        setNotice("Connected to X successfully.");
+      }).catch(error => setNotice(error instanceof Error ? error.message : "X sign-in failed."))
+        .finally(() => setXConnecting(false));
+      params.delete("xLoginTicket");
+      window.history.replaceState({}, "", window.location.pathname + (params.toString() ? "?" + params.toString() : ""));
+    } else if (params.has("xAuth")) {
+      setNotice("X sign-in was not completed. Please try again.");
+      params.delete("xAuth");
+      window.history.replaceState({}, "", window.location.pathname + (params.toString() ? "?" + params.toString() : ""));
+    }
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -50,6 +77,7 @@ function App() {
 
   const title = section === "Dashboard" ? "Your Workspace" : section;
   const visibleNav = nav.filter(item => item.label.toLowerCase().includes(search.toLowerCase()));
+  const connectWithX = () => { window.location.href = `${API}/api/auth/x/start`; };
   const saveDraft = () => { if (!draft.trim()) return; setSaved(true); setNotice("Draft saved in this session. Connect your account and storage to sync it."); setComposerOpen(false); };
   const addKnowledge = () => { if (!knowledge.trim()) return; setKnowledgeItems(old => [...old, knowledge.trim()]); setKnowledge(""); setNotice("Knowledge note added to this session. Persistent storage will be enabled with account setup."); };
 
@@ -57,13 +85,13 @@ function App() {
     <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
       <div className="sidebar-brand"><Brand/><button className="mobile-close" onClick={() => setSidebarOpen(false)} aria-label="Close menu"><XIcon/></button></div>
       <nav className="side-nav">{visibleNav.map(({label,icon:Icon}) => <button key={label} className={`nav-link ${section===label?"active":""}`} onClick={() => {setSection(label);setSidebarOpen(false);}}><Icon size={19}/><span>{label}</span>{label==="Knowledge Engine" && <em>Beta</em>}</button>)}</nav>
-      <div className="sidebar-bottom"><div className="api-mini"><div className="mini-head"><span><Zap size={16}/> API status</span><i className={apiState}/></div><b>{apiState==="online"?"Backend online":apiState==="checking"?"Checking connection":"Backend unavailable"}</b><small>Usage controls are being prepared</small></div><div className="profile-mini"><div className="avatar">M</div><div><b>Not signed in</b><small>Sign in to save your workspace</small></div><button aria-label="Account settings" onClick={()=>setSection("Settings")}><Settings size={17}/></button></div></div>
+      <div className="sidebar-bottom"><div className="api-mini"><div className="mini-head"><span><Zap size={16}/> API status</span><i className={apiState}/></div><b>{apiState==="online"?"Backend online":apiState==="checking"?"Checking connection":"Backend unavailable"}</b><small>Usage controls are being prepared</small></div><div className="profile-mini"><div className="avatar">M</div><div><b>{authToken?"X account connected":"Not signed in"}</b><small>{authToken?"Session active":"Connect with X to save your workspace"}</small></div><button aria-label="Account settings" onClick={()=>setSection("Settings")}><Settings size={17}/></button></div></div>
     </aside>
     {sidebarOpen && <button className="scrim" onClick={()=>setSidebarOpen(false)} aria-label="Close navigation"/>}
     <main className="main-area">
       <header className="topbar"><button className="mobile-menu" onClick={()=>setSidebarOpen(true)} aria-label="Open menu"><Menu/></button><div className="search-box"><Search size={19}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search posts, analytics, or features..."/><kbd><Command size={11}/> K</kbd></div><div className="top-actions"><button className="icon-button" aria-label="Notifications" onClick={()=>setNotice("You're all caught up.")}><Bell size={20}/></button><div className="top-avatar">M</div></div></header>
       <div className="content">
-        <div className="welcome-row"><div><div className="eyebrow">YOUR PERSONAL X WORKSPACE</div><h1>{title} <span className="wave">{section==="Dashboard"?"✦":""}</span></h1><p>{section==="Dashboard"?"Your personal X workspace. Sign in to save your work and connect your X account when ready.":`Manage your ${section.toLowerCase()} in one place.`}</p></div><div className={`connection-card ${data.connected?"connected":""}`}><span className="connection-check">{data.connected?<Check/>:<ShieldCheck/>}</span><div><b>{data.connected?"X Account Connected":"X Account Not Connected"}</b><small>{data.handle || "@ChinazaJos10 · Connect to get started"}</small></div><button onClick={()=>setSection("Settings")}>Manage Account <ChevronRight size={15}/></button></div></div>
+        <div className="welcome-row"><div><div className="eyebrow">YOUR PERSONAL X WORKSPACE</div><h1>{title} <span className="wave">{section==="Dashboard"?"✦":""}</span></h1><p>{section==="Dashboard"?"Your personal X workspace. Sign in to save your work and connect your X account when ready.":`Manage your ${section.toLowerCase()} in one place.`}</p></div><div className={`connection-card ${data.connected?"connected":""}`}><span className="connection-check">{data.connected?<Check/>:<ShieldCheck/>}</span><div><b>{data.connected?"X Account Connected":"X Account Not Connected"}</b><small>{data.handle || "@ChinazaJos10 · Connect to get started"}</small></div><button onClick={data.connected?()=>setSection("Settings"):connectWithX} disabled={xConnecting}>{xConnecting?"Connecting…":data.connected?"Manage Account":"Connect with X"} <ChevronRight size={15}/></button></div></div>
         {notice && <div className="notice"><span>{notice}</span><button onClick={()=>setNotice("")}><XIcon size={15}/></button></div>}
         {section==="Dashboard" && <>
           <section className="metrics-grid">
@@ -81,7 +109,7 @@ function App() {
         {section==="Engagement" && <section className="panel page-panel"><div className="panel-heading"><div><Heart/><h2>Engagement hub</h2></div></div><div className="empty-state"><MessageCircle/><h3>Meaningful replies, not automatic spam</h3><p>Meiter will help identify relevant conversations and draft replies grounded in your own knowledge. Replies will follow X's API and automation rules.</p></div></section>}
         {section==="Knowledge Engine" && <section className="panel page-panel knowledge-panel"><div className="panel-heading"><div><BrainCircuit/><h2>Personal Knowledge Engine</h2></div><span className="status-pill">Private workspace</span></div><p className="section-copy">Give Meiter the context it needs to write in your voice. It should never invent your experiences, opinions or achievements.</p><textarea value={knowledge} onChange={e=>setKnowledge(e.target.value)} placeholder="Add an experience, opinion, lesson, project detail or belief..."/><button className="primary-action compact" onClick={addKnowledge}><Plus size={16}/> Add knowledge</button><div className="knowledge-list">{knowledgeItems.map((item,i)=><div key={i}><Sparkles size={16}/><span>{item}</span></div>)}</div><small className="muted-note">Sign in to save personal knowledge securely. Qorvex will use saved notes to ground drafts in your real experience.</small></section>}
         {section==="API Usage" && <section className="panel page-panel"><div className="panel-heading"><div><Zap/><h2>API usage & budget protection</h2></div><span className="status-pill">No spending limit configured</span></div><div className="empty-state"><ShieldCheck/><h3>Budget protection comes first</h3><p>Usage tracking, endpoint-level cost estimates and a hard stop at your chosen spending limit will be added before live API activity is enabled.</p></div></section>}
-        {section==="Settings" && <section className="settings-grid"><article className="panel setting-card"><div className="panel-heading"><div><UserRound/><h2>X account</h2></div></div><p>Connect your own X account using official authorization. Meiter will not ask you to paste API secrets into the dashboard.</p><button className="primary-action compact" disabled><ShieldCheck size={16}/> OAuth setup coming next</button></article><article className="panel setting-card"><div className="panel-heading"><div><ShieldCheck/><h2>Privacy & security</h2></div></div><p>Tokens will be stored encrypted on the backend. Publishing and reply permissions will be limited to the access you authorize.</p></article><article className="panel setting-card"><div className="panel-heading"><div><CircleHelp/><h2>Workspace status</h2></div></div><p>Backend: <b>{apiState}</b><br/>X connection: <b>{data.connected?"Connected":"Not connected"}</b><br/>Data mode: <b>Live integration pending</b></p></article></section>}
+        {section==="Settings" && <section className="settings-grid"><article className="panel setting-card"><div className="panel-heading"><div><UserRound/><h2>X account</h2></div></div><p>Connect your own X account using official authorization. Meiter will not ask you to paste API secrets into the dashboard.</p><button className="primary-action compact" onClick={connectWithX} disabled={xConnecting}><ShieldCheck size={16}/> {xConnecting?"Connecting to X…":"Connect with X"}</button></article><article className="panel setting-card"><div className="panel-heading"><div><ShieldCheck/><h2>Privacy & security</h2></div></div><p>Tokens will be stored encrypted on the backend. Publishing and reply permissions will be limited to the access you authorize.</p></article><article className="panel setting-card"><div className="panel-heading"><div><CircleHelp/><h2>Workspace status</h2></div></div><p>Backend: <b>{apiState}</b><br/>X connection: <b>{data.connected?"Connected":"Not connected"}</b><br/>Data mode: <b>Live integration pending</b></p></article></section>}
       </div>
     </main>
     {composerOpen && <div className="modal-backdrop" onClick={()=>setComposerOpen(false)}><div className="composer-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CONTENT STUDIO</span><h2>Create a post</h2></div><button className="icon-button" onClick={()=>setComposerOpen(false)}><XIcon/></button></div><textarea autoFocus value={draft} onChange={e=>{setDraft(e.target.value);setSaved(false);}} placeholder="What do you want to share? Write in your own voice..."/><div className="composer-foot"><span>{draft.length}/280 characters · Draft only</span><button className="primary-action compact" onClick={saveDraft} disabled={!draft.trim()}><Send size={15}/> Save draft</button></div>{saved&&<p className="success-line"><Check size={15}/> Draft saved</p>}</div></div>}
