@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import {
   Activity, BarChart3, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
-  CircleHelp, Clock3, Command, Heart, Home, Menu, MessageCircle, Pencil,
+  CircleHelp, Command, Heart, Home, Menu, MessageCircle, Pencil,
   Plus, Search, Send, Settings, ShieldCheck, Sparkles, TrendingUp, X as XIcon,
-  Zap, UserRound, FileText, LoaderCircle
+  Zap, UserRound, UsersRound, FileText, LoaderCircle
 } from "lucide-react";
 
 type Section = "Dashboard" | "Posts & Threads" | "Schedule" | "Analytics" | "Engagement" | "Knowledge Engine" | "API Usage" | "Settings";
