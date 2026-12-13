@@ -88,7 +88,6 @@ function App() {
     {loading && <div className="loading-indicator"><LoaderCircle size={15}/> Connecting to Meiter</div>}
   </div>;
 }
-function UsersIcon({size=20}:{size?:number}) { return <Activity size={size}/>; }
 function ArrowRightIcon() { return <ChevronRight size={15}/>; }
 function XBrand() { return <span className="x-brand">𝕏</span>; }
 export default App;
