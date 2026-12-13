@@ -48,7 +48,7 @@ function App() {
     return () => { live = false; };
   }, []);
 
-  const title = section === "Dashboard" ? "Welcome back, Chinaza!" : section;
+  const title = section === "Dashboard" ? "Welcome back, Chinaza!" : section;\n  const visibleNav = nav.filter(item => item.label.toLowerCase().includes(search.toLowerCase()));
   const filteredNav = useMemo(() => nav.filter(item => item.label.toLowerCase().includes(search.toLowerCase())), [search]);
   const saveDraft = () => { if (!draft.trim()) return; setSaved(true); setNotice("Draft saved in this session. Connect your account and storage to sync it."); setComposerOpen(false); };
   const addKnowledge = () => { if (!knowledge.trim()) return; setKnowledgeItems(old => [...old, knowledge.trim()]); setKnowledge(""); setNotice("Knowledge note added to this session. Persistent storage will be enabled with account setup."); };
@@ -56,7 +56,7 @@ function App() {
   return <div className="app-shell">
     <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
       <div className="sidebar-brand"><Brand/><button className="mobile-close" onClick={() => setSidebarOpen(false)} aria-label="Close menu"><XIcon/></button></div>
-      <nav className="side-nav">{nav.map(({label,icon:Icon}) => <button key={label} className={`nav-link ${section===label?"active":""}`} onClick={() => {setSection(label);setSidebarOpen(false);}}><Icon size={19}/><span>{label}</span>{label==="Knowledge Engine" && <em>Beta</em>}</button>)}</nav>
+      <nav className="side-nav">{visibleNav.map(({label,icon:Icon}) => <button key={label} className={`nav-link ${section===label?"active":""}`} onClick={() => {setSection(label);setSidebarOpen(false);}}><Icon size={19}/><span>{label}</span>{label==="Knowledge Engine" && <em>Beta</em>}</button>)}</nav>
       <div className="sidebar-bottom"><div className="api-mini"><div className="mini-head"><span><Zap size={16}/> API status</span><i className={apiState}/></div><b>{apiState==="online"?"Backend online":apiState==="checking"?"Checking connection":"Backend unavailable"}</b><small>Usage controls are being prepared</small></div><div className="profile-mini"><div className="avatar">CJ</div><div><b>Chinaza Joseph</b><small>@ChinazaJos10</small></div><button aria-label="Profile settings" onClick={()=>setSection("Settings")}><Settings size={17}/></button></div></div>
     </aside>
     {sidebarOpen && <button className="scrim" onClick={()=>setSidebarOpen(false)} aria-label="Close navigation"/>}
