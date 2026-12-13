@@ -40,6 +40,8 @@ function App() {
   const [notice, setNotice] = useState("");
   const [authToken, setAuthToken] = useState(() => sessionStorage.getItem("meiter_session") || "");
   const [xConnecting, setXConnecting] = useState(false);
+  const [emailRequired, setEmailRequired] = useState(false);
+  const [approvalEmail, setApprovalEmail] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -54,6 +56,7 @@ function App() {
         if (!response.ok) throw new Error(payload.error || "X sign-in failed.");
         sessionStorage.setItem("meiter_session", payload.token);
         setAuthToken(payload.token);
+        setEmailRequired(Boolean(payload.user?.emailRequired));
         setNotice("Connected to X successfully.");
       }).catch(error => setNotice(error instanceof Error ? error.message : "X sign-in failed."))
         .finally(() => setXConnecting(false));
@@ -78,6 +81,22 @@ function App() {
   const title = section === "Dashboard" ? "Your Workspace" : section;
   const visibleNav = nav.filter(item => item.label.toLowerCase().includes(search.toLowerCase()));
   const connectWithX = () => { window.location.href = `${API}/api/auth/x/start`; };
+  const saveApprovalEmail = async () => {
+    if (!approvalEmail.trim() || !authToken) return;
+    try {
+      const response = await fetch(`${API}/api/auth/x/email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ email: approvalEmail.trim() })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Could not save email.");
+      setEmailRequired(false);
+      setNotice(payload.message || "Verification email sent.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not save email.");
+    }
+  };
   const saveDraft = () => { if (!draft.trim()) return; setSaved(true); setNotice("Draft saved in this session. Connect your account and storage to sync it."); setComposerOpen(false); };
   const addKnowledge = () => { if (!knowledge.trim()) return; setKnowledgeItems(old => [...old, knowledge.trim()]); setKnowledge(""); setNotice("Knowledge note added to this session. Persistent storage will be enabled with account setup."); };
 
@@ -109,7 +128,7 @@ function App() {
         {section==="Engagement" && <section className="panel page-panel"><div className="panel-heading"><div><Heart/><h2>Engagement hub</h2></div></div><div className="empty-state"><MessageCircle/><h3>Meaningful replies, not automatic spam</h3><p>Meiter will help identify relevant conversations and draft replies grounded in your own knowledge. Replies will follow X's API and automation rules.</p></div></section>}
         {section==="Knowledge Engine" && <section className="panel page-panel knowledge-panel"><div className="panel-heading"><div><BrainCircuit/><h2>Personal Knowledge Engine</h2></div><span className="status-pill">Private workspace</span></div><p className="section-copy">Give Meiter the context it needs to write in your voice. It should never invent your experiences, opinions or achievements.</p><textarea value={knowledge} onChange={e=>setKnowledge(e.target.value)} placeholder="Add an experience, opinion, lesson, project detail or belief..."/><button className="primary-action compact" onClick={addKnowledge}><Plus size={16}/> Add knowledge</button><div className="knowledge-list">{knowledgeItems.map((item,i)=><div key={i}><Sparkles size={16}/><span>{item}</span></div>)}</div><small className="muted-note">Sign in to save personal knowledge securely. Qorvex will use saved notes to ground drafts in your real experience.</small></section>}
         {section==="API Usage" && <section className="panel page-panel"><div className="panel-heading"><div><Zap/><h2>API usage & budget protection</h2></div><span className="status-pill">No spending limit configured</span></div><div className="empty-state"><ShieldCheck/><h3>Budget protection comes first</h3><p>Usage tracking, endpoint-level cost estimates and a hard stop at your chosen spending limit will be added before live API activity is enabled.</p></div></section>}
-        {section==="Settings" && <section className="settings-grid"><article className="panel setting-card"><div className="panel-heading"><div><UserRound/><h2>X account</h2></div></div><p>Connect your own X account using official authorization. Meiter will not ask you to paste API secrets into the dashboard.</p><button className="primary-action compact" onClick={connectWithX} disabled={xConnecting}><ShieldCheck size={16}/> {xConnecting?"Connecting to X…":"Connect with X"}</button></article><article className="panel setting-card"><div className="panel-heading"><div><ShieldCheck/><h2>Privacy & security</h2></div></div><p>Tokens will be stored encrypted on the backend. Publishing and reply permissions will be limited to the access you authorize.</p></article><article className="panel setting-card"><div className="panel-heading"><div><CircleHelp/><h2>Workspace status</h2></div></div><p>Backend: <b>{apiState}</b><br/>X connection: <b>{data.connected?"Connected":"Not connected"}</b><br/>Data mode: <b>Live integration pending</b></p></article></section>}
+        {section==="Settings" && <section className="settings-grid"><article className="panel setting-card"><div className="panel-heading"><div><UserRound/><h2>X account</h2></div></div><p>Connect your own X account using official authorization. Meiter will not ask you to paste API secrets into the dashboard.</p>{emailRequired && <div className="email-capture"><label htmlFor="approval-email">Email for approvals and account notifications</label><input id="approval-email" type="email" value={approvalEmail} onChange={e=>setApprovalEmail(e.target.value)} placeholder="you@example.com"/><button className="primary-action compact" onClick={saveApprovalEmail}>Save email and send verification</button></div>}<button className="primary-action compact" onClick={connectWithX} disabled={xConnecting}><ShieldCheck size={16}/> {xConnecting?"Connecting to X…":"Connect with X"}</button></article><article className="panel setting-card"><div className="panel-heading"><div><ShieldCheck/><h2>Privacy & security</h2></div></div><p>Tokens will be stored encrypted on the backend. Publishing and reply permissions will be limited to the access you authorize.</p></article><article className="panel setting-card"><div className="panel-heading"><div><CircleHelp/><h2>Workspace status</h2></div></div><p>Backend: <b>{apiState}</b><br/>X connection: <b>{data.connected?"Connected":"Not connected"}</b><br/>Data mode: <b>Live integration pending</b></p></article></section>}
       </div>
     </main>
     {composerOpen && <div className="modal-backdrop" onClick={()=>setComposerOpen(false)}><div className="composer-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CONTENT STUDIO</span><h2>Create a post</h2></div><button className="icon-button" onClick={()=>setComposerOpen(false)}><XIcon/></button></div><textarea autoFocus value={draft} onChange={e=>{setDraft(e.target.value);setSaved(false);}} placeholder="What do you want to share? Write in your own voice..."/><div className="composer-foot"><span>{draft.length}/280 characters · Draft only</span><button className="primary-action compact" onClick={saveDraft} disabled={!draft.trim()}><Send size={15}/> Save draft</button></div>{saved&&<p className="success-line"><Check size={15}/> Draft saved</p>}</div></div>}
