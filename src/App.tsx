@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import QorvexPanel from "./components/QorvexPanel";
 import WorkflowPanel from "./components/WorkflowPanel";
 import KnowledgePanel from "./components/KnowledgePanel";
+import AppShellEffects from "./components/AppShellEffects";
 import {
   Activity, BarChart3, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
   CircleHelp, Command, Heart, Home, Menu, Pencil,
@@ -100,7 +101,7 @@ function App() {
   };
   const saveDraft = () => { if (!draft.trim()) return; setSaved(true); setNotice("Draft saved in this session. Connect your account and storage to sync it."); setComposerOpen(false); };
 
-  return <div className="app-shell">
+  return <div className="app-shell">\n    <AppShellEffects/>
     <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
       <div className="sidebar-brand"><Brand/><button className="mobile-close" onClick={() => setSidebarOpen(false)} aria-label="Close menu"><XIcon/></button></div>
       <nav className="side-nav">{visibleNav.map(({label,icon:Icon}) => <button key={label} className={`nav-link ${section===label?"active":""}`} onClick={() => {setSection(label);setSidebarOpen(false);}}><Icon size={19}/><span>{label}</span>{label==="Knowledge Engine" && <em>Beta</em>}</button>)}</nav>
