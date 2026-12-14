@@ -1,0 +1,93 @@
+import { useEffect, useState } from "react";
+import { Activity, BarChart3, CalendarDays, Heart, ShieldCheck, Zap } from "lucide-react";
+
+type Props = { api: string; authToken: string; section: "Schedule" | "Analytics" | "Engagement" | "API Usage" };
+export default function WorkflowPanel({ api, authToken, section }: Props) {
+  const [posts, setPosts] = useState<any[]>([]);
+  const [text, setText] = useState("");
+  const [when, setWhen] = useState("");
+  const [analytics, setAnalytics] = useState<any>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [daily, setDaily] = useState("0.25");
+  const [monthly, setMonthly] = useState("5");
+  const [usage, setUsage] = useState<any>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function request(path: string, method = "GET", body?: unknown) {
+    const r = await fetch(api + path, {
+      method,
+      headers: { Authorization: "Bearer " + authToken, ...(body ? { "Content-Type": "application/json" } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {})
+    });
+    const p = await r.json();
+    if (!r.ok) throw new Error(p.error || "Request failed.");
+    return p;
+  }
+  async function loadSchedule() { const p = await request("/api/workflows/schedule"); setPosts(p.posts || []); }
+  async function loadAnalytics() { const p = await request("/api/workflows/analytics"); setAnalytics(p); }
+  async function loadUsage() { const p = await request("/api/workflows/usage"); setUsage(p); setDaily(String(p.limits.dailyUsd)); setMonthly(String(p.limits.monthlyUsd)); }
+  useEffect(() => {
+    if (!authToken) return;
+    if (section === "Schedule") loadSchedule().catch(e => setMessage(e.message));
+    if (section === "Analytics") loadAnalytics().catch(e => setMessage(e.message));
+    if (section === "API Usage") loadUsage().catch(e => setMessage(e.message));
+  }, [section, authToken]);
+
+  if (!authToken) return <section className="panel page-panel"><div className="empty-state"><ShieldCheck/><h3>Connect with X first</h3><p>Sign in to enable this workspace feature.</p></div></section>;
+
+  async function schedule() {
+    setBusy(true); setMessage("");
+    try { await request("/api/workflows/schedule", "POST", { text, scheduledAt: new Date(when).toISOString() }); setText(""); setWhen(""); setMessage("Scheduled. Meiter will email you for approval before publishing."); await loadSchedule(); }
+    catch (e) { setMessage(e instanceof Error ? e.message : "Could not schedule."); }
+    finally { setBusy(false); }
+  }
+  async function sync() {
+    setBusy(true); setMessage("");
+    try { const p = await request("/api/workflows/monitoring/sync", "POST"); setMessage("Synced " + p.synced + " recent X posts."); }
+    catch (e) { setMessage(e instanceof Error ? e.message : "X sync failed."); }
+    finally { setBusy(false); }
+  }
+  async function toggleMonitoring(value: boolean) {
+    try { const p = await request("/api/workflows/monitoring", "POST", { enabled: value }); setEnabled(p.monitoringEnabled); setMessage(value ? "Periodic monitoring enabled." : "Periodic monitoring paused."); }
+    catch (e) { setMessage(e instanceof Error ? e.message : "Could not change monitoring."); }
+  }
+  async function saveLimits() {
+    try { await request("/api/workflows/usage/limits", "POST", { dailyUsd: Number(daily), monthlyUsd: Number(monthly) }); setMessage("Usage limits saved."); await loadUsage(); }
+    catch (e) { setMessage(e instanceof Error ? e.message : "Could not save limits."); }
+  }
+
+  if (section === "Schedule") return <section className="panel page-panel knowledge-panel">
+    <div className="panel-heading"><div><CalendarDays/><h2>Content calendar</h2></div><button className="secondary-action compact" onClick={() => loadSchedule().catch(e => setMessage(e.message))}>Refresh</button></div>
+    <textarea value={text} maxLength={280} onChange={e => setText(e.target.value)} placeholder="Write your post (280 characters maximum)..."/>
+    <input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)}/>
+    <button className="primary-action compact" disabled={busy || !text.trim() || !when} onClick={schedule}>{busy ? "Saving..." : "Schedule post"}</button>
+    <p className="muted-note">When the time arrives, Meiter emails you a one-time approval link. The post is not published until you confirm.</p>
+    <div className="knowledge-list">{posts.map(p => <div key={p.id}><CalendarDays size={16}/><span>{p.text}<br/><small>{new Date(p.scheduledAt).toLocaleString()} · {p.status}</small></span></div>)}</div>
+    {message && <p>{message}</p>}
+  </section>;
+
+  if (section === "Engagement") return <section className="panel page-panel">
+    <div className="panel-heading"><div><Heart/><h2>Engagement hub</h2></div></div>
+    <div className="empty-state"><Activity/><h3>Monitor your own X posts</h3><p>Meiter periodically imports your recent posts and metrics. It does not automatically reply to other accounts.</p>
+      <label><input type="checkbox" checked={enabled} onChange={e => toggleMonitoring(e.target.checked)}/> Enable periodic monitoring</label>
+      <button className="primary-action compact" onClick={sync} disabled={busy}>{busy ? "Syncing..." : "Sync recent X posts now"}</button>
+    </div>{message && <p>{message}</p>}
+  </section>;
+
+  if (section === "Analytics") return <section className="panel page-panel">
+    <div className="panel-heading"><div><BarChart3/><h2>Account analytics</h2></div><button className="secondary-action compact" onClick={() => loadAnalytics().catch(e => setMessage(e.message))}>Refresh</button></div>
+    {analytics ? <><p className="muted-note">Source: X API snapshots. Metrics reflect posts Meiter has successfully synced.</p><div className="metrics-grid">{Object.entries(analytics.totals || {}).map(([k,v]) => <article className="metric-card" key={k}><span className="metric-label">{k}</span><strong>{String(v)}</strong></article>)}</div></> : <div className="empty-state"><BarChart3/><h3>No synced analytics yet</h3><p>Sync your X posts from the Engagement Hub first.</p></div>}
+    {message && <p>{message}</p>}
+  </section>;
+
+  return <section className="panel page-panel knowledge-panel">
+    <div className="panel-heading"><div><Zap/><h2>AI usage & budget protection</h2></div><button className="secondary-action compact" onClick={() => loadUsage().catch(e => setMessage(e.message))}>Refresh</button></div>
+    <p>Qorvex records Gemini token usage and estimated cost. New requests are blocked when a saved daily or monthly limit has already been reached. Estimates depend on the configured model rates.</p>
+    <label>Daily limit (USD)<input type="number" min="0.05" max="20" step="0.05" value={daily} onChange={e => setDaily(e.target.value)}/></label>
+    <label>Monthly limit (USD)<input type="number" min="1" max="200" step="1" value={monthly} onChange={e => setMonthly(e.target.value)}/></label>
+    <button className="primary-action compact" onClick={saveLimits}>Save limits</button>
+    {usage && <div className="knowledge-list"><div><Zap size={16}/><span>Today: $\{Number(usage.spent.dailyUsd).toFixed(5)} / $\{Number(usage.limits.dailyUsd).toFixed(2)}</span></div><div><CalendarDays size={16}/><span>This month: $\{Number(usage.spent.monthlyUsd).toFixed(5)} / $\{Number(usage.limits.monthlyUsd).toFixed(2)}</span></div></div>}
+    {message && <p>{message}</p>}
+  </section>;
+}
