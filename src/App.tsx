@@ -119,6 +119,21 @@ function App() {
   const title = section === "Dashboard" ? "Your Workspace" : section;
   const visibleNav = nav.filter(item => item.label.toLowerCase().includes(search.toLowerCase()));
   const connectWithX = () => { window.location.href = `${API}/api/auth/x/start`; };
+  const loadNotifications = async () => {
+    if (!authToken) { setNotice("Sign in to view your Meiter notifications."); return; }
+    try {
+      const response = await fetch(API + "/api/notifications/mine", { headers: { Authorization: "Bearer " + authToken } });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Could not load notifications.");
+      const items = Array.isArray(payload.notifications) ? payload.notifications : [];
+      setNotice(items.length
+        ? items.slice(0, 3).map((item: { title: string; body: string }) => item.title + ": " + item.body).join(" · ")
+        : "You're all caught up.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not load notifications.");
+    }
+  };
+
   const saveApprovalEmail = async () => {
     if (!approvalEmail.trim() || !authToken) return;
     try {
@@ -145,7 +160,7 @@ function App() {
     </aside>
     {sidebarOpen && <button className="scrim" onClick={()=>setSidebarOpen(false)} aria-label="Close navigation"/>}
     <main className="main-area">
-      <header className="topbar"><button className="mobile-menu" onClick={()=>setSidebarOpen(true)} aria-label="Open menu"><Menu/></button><div className="search-box"><Search size={19}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search posts, analytics, or features..."/><kbd><Command size={11}/> K</kbd></div><div className="top-actions"><button className="icon-button" aria-label="Notifications" onClick={()=>setNotice("You're all caught up.")}><Bell size={20}/></button><div className="top-avatar">{data.profileImageUrl?<img src={data.profileImageUrl} alt="X profile" referrerPolicy="no-referrer"/>:"M"}</div></div></header>
+      <header className="topbar"><button className="mobile-menu" onClick={()=>setSidebarOpen(true)} aria-label="Open menu"><Menu/></button><div className="search-box"><Search size={19}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search posts, analytics, or features..."/><kbd><Command size={11}/> K</kbd></div><div className="top-actions"><button className="icon-button" aria-label="Notifications" onClick={loadNotifications}><Bell size={20}/></button><div className="top-avatar">{data.profileImageUrl?<img src={data.profileImageUrl} alt="X profile" referrerPolicy="no-referrer"/>:"M"}</div></div></header>
       <div className="content">        {loading && <SkeletonShimmerCard/>}
         <div className="welcome-row"><div><div className="eyebrow">YOUR PERSONAL X WORKSPACE</div><h1>{title} <span className="wave">{section==="Dashboard"?"✦":""}</span></h1><p>{section==="Dashboard"?"Your personal X workspace. Sign in to save your work and connect your X account when ready.":`Manage your ${section.toLowerCase()} in one place.`}</p></div><div className={`connection-card ${data.connected?"connected":""}`}><span className="connection-check">{data.connected?<Check/>:<ShieldCheck/>}</span><div><b>{data.connected?"X Account Connected":"X Account Not Connected"}</b><small>{data.handle || "Connect your X account to get started"}</small></div><button onClick={data.connected?()=>setSection("Settings"):connectWithX} disabled={xConnecting}>{xConnecting?"Connecting…":data.connected?"Manage Account":"Connect with X"} <ChevronRight size={15}/></button></div></div>
         {notice && <div className="notice"><span>{notice}</span><button onClick={()=>setNotice("")}><XIcon size={15}/></button></div>}
