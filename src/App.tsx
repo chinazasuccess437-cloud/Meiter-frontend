@@ -38,10 +38,6 @@ function App() {
   const [data, setData] = useState<DashboardData>(emptyData);
   const [loading, setLoading] = useState(true);
   const [apiState, setApiState] = useState<"checking" | "online" | "offline">("checking");
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [draft, setDraft] = useState("");
-  const [saved, setSaved] = useState(false);
-  const [publishing, setPublishing] = useState(false);
   const [notice, setNotice] = useState("");
   const [authToken, setAuthToken] = useState(() => {
     const saved = localStorage.getItem("meiter_session") || sessionStorage.getItem("meiter_session") || "";
@@ -137,31 +133,7 @@ function App() {
       setNotice(error instanceof Error ? error.message : "Could not save email.");
     }
   };
-  const saveDraft = () => { if (!draft.trim()) return; setSaved(true); setNotice("Draft saved in this session."); setComposerOpen(false); };
-  const publishDraft = async () => {
-    if (!draft.trim() || !authToken || publishing) return;
-    if (postCharacterCount(draft) < 270 || draft.length > 280) { setNotice("Each X post must contain 270–280 characters. Spaces count; line breaks do not count toward the 270 minimum."); return; }
-    setPublishing(true);
-    setNotice("");
-    try {
-      const response = await fetch(`${API}/api/workflows/publish`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
-        body: JSON.stringify({ text: draft.trim() })
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Meiter could not publish this post.");
-      setDraft("");
-      setSaved(false);
-      setComposerOpen(false);
-      setData(current => ({ ...current, totals: { ...current.totals, posts: current.totals.posts + 1 } }));
-      setNotice(payload.message || "Your post was published to X.");
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Publishing failed. Your post was not confirmed as published.");
-    } finally {
-      setPublishing(false);
-    }
-  };
+
 
   return <div className="app-shell">    <AppShellEffects/>
     <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
@@ -182,11 +154,11 @@ function App() {
             <Metric icon={TrendingUp} label="Impressions" value={data.connected?String(data.totals.impressions):"—"} trend={data.connected?"Synced from X":"No analytics imported"} tone="green"/>
             <article className="metric-card usage-card"><div className="metric-top"><span className="metric-icon yellow"><Zap size={20}/></span><span className="metric-label">API Usage</span></div><strong>{data.usage.used===null?"—":`${data.usage.used}%`}</strong><small className="metric-note">{data.usage.status}</small><div className="usage-ring"><span><Zap size={18}/></span></div></article>
           </section>
-          <section className="dashboard-grid"><article className="panel performance-panel"><div className="panel-heading"><div><BarChart3/><h2>Performance Overview</h2></div><div className="period-tabs">{["7D","30D","90D","1Y"].map(p=><button key={p} className={period===p?"selected":""} onClick={()=>setPeriod(p)}>{p}</button>)}</div></div><Chart period={period}/></article><article className="panel quick-panel"><div className="panel-heading"><div><Zap/><h2>Quick Actions</h2></div></div><button className="primary-action" onClick={()=>setComposerOpen(true)}><Pencil size={17}/> Create Post</button><button className="secondary-action" onClick={()=>setSection("Schedule")}><CalendarDays size={17}/> Schedule Post</button><button className="secondary-action" onClick={()=>setSection("Analytics")}><BarChart3 size={17}/> View Analytics</button><button className="secondary-action" onClick={()=>setSection("Knowledge Engine")}><BrainCircuit size={17}/> Open Knowledge Engine</button></article></section>
+          <section className="dashboard-grid"><article className="panel performance-panel"><div className="panel-heading"><div><BarChart3/><h2>Performance Overview</h2></div><div className="period-tabs">{["7D","30D","90D","1Y"].map(p=><button key={p} className={period===p?"selected":""} onClick={()=>setPeriod(p)}>{p}</button>)}</div></div><Chart period={period}/></article><article className="panel quick-panel"><div className="panel-heading"><div><Zap/><h2>Quick Actions</h2></div></div><button className="primary-action" onClick={()=>setSection("Qorvex")}><BrainCircuit size={17}/> Generate from Knowledge</button><button className="secondary-action" onClick={()=>setSection("Schedule")}><CalendarDays size={17}/> Schedule Post</button><button className="secondary-action" onClick={()=>setSection("Analytics")}><BarChart3 size={17}/> View Analytics</button><button className="secondary-action" onClick={()=>setSection("Knowledge Engine")}><BrainCircuit size={17}/> Open Knowledge Engine</button></article></section>
           <section className="bottom-grid"><article className="panel activity-panel"><div className="panel-heading"><div><Activity/><h2>Recent Activity</h2></div><button className="text-action" onClick={()=>setSection("Engagement")}>See all <ArrowRightIcon/></button></div>{data.recent.length?data.recent.map((item,i)=><div className="activity-row" key={i}><span className="activity-dot"><Check size={16}/></span><div><b>{item.title}</b><small>{item.detail}</small></div><time>{item.createdAt}</time></div>):<div className="empty-activity"><div className="empty-symbol"><Activity/></div><b>No activity yet</b><span>Your recent publishing and engagement activity will appear here after you connect X.</span></div>}</article><article className="panel x-panel"><div className="panel-heading"><div><XBrand/><h2>Your X Connection</h2></div><span className={`status-pill ${data.connected?"live":""}`}>{data.connected?"Active":"Not connected"}</span></div><div className="x-profile"><div className="x-avatar">{data.profileImageUrl?<img src={data.profileImageUrl} alt="X profile" referrerPolicy="no-referrer"/>:"𝕏"}</div><div><b>{data.handle||"No X account connected"}</b><small>{data.connected?"Connected to Meiter":"Waiting for authorization"}</small></div></div><button className="secondary-action full" onClick={()=>setSection("Settings")}>Manage Connection <ChevronRight size={16}/></button></article></section>
         </>}
         {section==="Qorvex" && <QorvexPanel api={API} authToken={authToken}/>}
-        {section==="Posts & Threads" && <section className="panel page-panel"><div className="panel-heading"><div><Pencil/><h2>Your posts & threads</h2></div><button className="primary-action compact" onClick={()=>setComposerOpen(true)}><Plus size={16}/> Create post</button></div><div className="empty-state"><FileText/><h3>Your content starts here</h3><p>Draft posts and threads, then review them before publishing. Your X account must be connected before anything can be published.</p><button className="primary-action compact" onClick={()=>setComposerOpen(true)}>Write a post</button></div></section>}
+        {section==="Posts & Threads" && <section className="panel page-panel"><div className="panel-heading"><div><Pencil/><h2>Your posts & threads</h2></div><button className="primary-action compact" onClick={()=>setSection("Qorvex")}><BrainCircuit size={16}/> Generate with Qorvex</button></div><div className="empty-state"><BrainCircuit/><h3>Start with your knowledge</h3><p>Qorvex turns the information in your private Knowledge Engine into an X post. Review it, then publish or schedule it.</p><button className="primary-action compact" onClick={()=>setSection("Qorvex")}>Generate with Qorvex</button></div></section>}
         {section==="Schedule" && <WorkflowPanel api={API} authToken={authToken} section="Schedule"/>}
         {section==="Analytics" && <WorkflowPanel api={API} authToken={authToken} section="Analytics"/>}
         {section==="Knowledge Engine" && <KnowledgePanel api={API} authToken={authToken}/>}
@@ -194,7 +166,7 @@ function App() {
         {section==="Settings" && <section className="settings-grid"><article className="panel setting-card"><div className="panel-heading"><div><UserRound/><h2>X account</h2></div></div><p>Connect your own X account using official authorization. Meiter will not ask you to paste API secrets into the dashboard.</p>{emailRequired && <div className="email-capture"><label htmlFor="approval-email">Email for approvals and account notifications</label><input id="approval-email" type="email" value={approvalEmail} onChange={e=>setApprovalEmail(e.target.value)} placeholder="you@example.com"/><button className="primary-action compact" onClick={saveApprovalEmail}>Save email and send verification</button></div>}<button className="primary-action compact" onClick={connectWithX} disabled={xConnecting}><ShieldCheck size={16}/> {xConnecting?"Connecting to X…":"Connect with X"}</button></article><article className="panel setting-card"><div className="panel-heading"><div><ShieldCheck/><h2>Privacy & security</h2></div></div><p>Tokens will be stored encrypted on the backend. Publishing and reply permissions will be limited to the access you authorize.</p></article><article className="panel setting-card"><div className="panel-heading"><div><CircleHelp/><h2>Workspace status</h2></div></div><p>Backend: <b>{apiState}</b><br/>X connection: <b>{data.connected?"Connected":"Not connected"}</b><br/>Data mode: <b>Live integration pending</b></p></article></section>}
       </div>
     </main>
-    {composerOpen && <div className="modal-backdrop" onClick={()=>setComposerOpen(false)}><div className="composer-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CONTENT STUDIO</span><h2>Create a post</h2></div><button className="icon-button" onClick={()=>setComposerOpen(false)}><XIcon/></button></div><textarea autoFocus value={draft} onChange={e=>{setDraft(e.target.value);setSaved(false);}} placeholder="What do you want to share? Write in your own voice..."/><div className="composer-foot"><span>{postCharacterCount(draft)}/270 minimum · {draft.length}/280 total characters</span><div className="composer-actions"><button className="secondary-action compact" onClick={saveDraft} disabled={!draft.trim() || publishing}>Save draft</button><button className="primary-action compact" onClick={publishDraft} disabled={!draft.trim() || draft.length>280 || !authToken || publishing}>{publishing?"Publishing…":<><Send size={15}/> Publish to X</>}</button></div></div>{saved&&<p className="success-line"><Check size={15}/> Draft saved</p>}</div></div>}
+
     {loading && <div className="loading-indicator"><DualArcSpinner size={18}/> Connecting to Meiter</div>}
   </div>;
 }
