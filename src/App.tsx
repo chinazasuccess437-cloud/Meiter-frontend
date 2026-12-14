@@ -5,7 +5,7 @@ import KnowledgePanel from "./components/KnowledgePanel";
 import {
   Activity, BarChart3, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
   CircleHelp, Command, Heart, Home, Menu, Pencil,
-  Plus, Search, Send, Settings, ShieldCheck, Sparkles, TrendingUp, X as XIcon,
+  Plus, Search, Send, Settings, ShieldCheck, TrendingUp, X as XIcon,
   Zap, UserRound, UsersRound, FileText, LoaderCircle
 } from "lucide-react";
 
@@ -38,8 +38,6 @@ function App() {
   const [composerOpen, setComposerOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [saved, setSaved] = useState(false);
-  const [knowledge, setKnowledge] = useState("");
-  const [knowledgeItems, setKnowledgeItems] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const [authToken, setAuthToken] = useState(() => sessionStorage.getItem("meiter_session") || "");
   const [xConnecting, setXConnecting] = useState(false);
@@ -101,13 +99,12 @@ function App() {
     }
   };
   const saveDraft = () => { if (!draft.trim()) return; setSaved(true); setNotice("Draft saved in this session. Connect your account and storage to sync it."); setComposerOpen(false); };
-  const addKnowledge = () => { if (!knowledge.trim()) return; setKnowledgeItems(old => [...old, knowledge.trim()]); setKnowledge(""); setNotice("Knowledge note added to this session. Persistent storage will be enabled with account setup."); };
 
   return <div className="app-shell">
     <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
       <div className="sidebar-brand"><Brand/><button className="mobile-close" onClick={() => setSidebarOpen(false)} aria-label="Close menu"><XIcon/></button></div>
       <nav className="side-nav">{visibleNav.map(({label,icon:Icon}) => <button key={label} className={`nav-link ${section===label?"active":""}`} onClick={() => {setSection(label);setSidebarOpen(false);}}><Icon size={19}/><span>{label}</span>{label==="Knowledge Engine" && <em>Beta</em>}</button>)}</nav>
-      <div className="sidebar-bottom"><div className="api-mini"><div className="mini-head"><span><Zap size={16}/> API status</span><i className={apiState}/></div><b>{apiState==="online"?"Backend online":apiState==="checking"?"Checking connection":"Backend unavailable"}</b><small>Usage controls are being prepared</small></div><div className="profile-mini"><div className="avatar">M</div><div><b>{authToken?"X account connected":"Not signed in"}</b><small>{authToken?"Session active":"Connect with X to save your workspace"}</small></div><button aria-label="Account settings" onClick={()=>setSection("Settings")}><Settings size={17}/></button></div></div>
+      <div className="sidebar-bottom"><div className="api-mini"><div className="mini-head"><span><Zap size={16}/> API status</span><i className={apiState}/></div><b>{apiState==="online"?"Backend online":apiState==="checking"?"Checking connection":"Backend unavailable"}</b><small>AI budget controls available</small></div><div className="profile-mini"><div className="avatar">M</div><div><b>{authToken?"X account connected":"Not signed in"}</b><small>{authToken?"Session active":"Connect with X to save your workspace"}</small></div><button aria-label="Account settings" onClick={()=>setSection("Settings")}><Settings size={17}/></button></div></div>
     </aside>
     {sidebarOpen && <button className="scrim" onClick={()=>setSidebarOpen(false)} aria-label="Close navigation"/>}
     <main className="main-area">
