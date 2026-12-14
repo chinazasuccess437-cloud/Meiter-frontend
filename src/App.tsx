@@ -3,6 +3,7 @@ import QorvexPanel from "./components/QorvexPanel";
 import WorkflowPanel from "./components/WorkflowPanel";
 import KnowledgePanel from "./components/KnowledgePanel";
 import AppShellEffects from "./components/AppShellEffects";
+import { DualArcSpinner } from "./components/LoadingPrimitives";
 import {
   Activity, BarChart3, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
   CircleHelp, Command, Heart, Home, Menu, Pencil,
@@ -134,7 +135,7 @@ function App() {
       </div>
     </main>
     {composerOpen && <div className="modal-backdrop" onClick={()=>setComposerOpen(false)}><div className="composer-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CONTENT STUDIO</span><h2>Create a post</h2></div><button className="icon-button" onClick={()=>setComposerOpen(false)}><XIcon/></button></div><textarea autoFocus value={draft} onChange={e=>{setDraft(e.target.value);setSaved(false);}} placeholder="What do you want to share? Write in your own voice..."/><div className="composer-foot"><span>{draft.length}/280 characters · Draft only</span><button className="primary-action compact" onClick={saveDraft} disabled={!draft.trim()}><Send size={15}/> Save draft</button></div>{saved&&<p className="success-line"><Check size={15}/> Draft saved</p>}</div></div>}
-    {loading && <div className="loading-indicator"><LoaderCircle size={15}/> Connecting to Meiter</div>}
+    {loading && <div className="loading-indicator"><DualArcSpinner size={18}/> Connecting to Meiter</div>}
   </div>;
 }
 function ArrowRightIcon() { return <ChevronRight size={15}/>; }
