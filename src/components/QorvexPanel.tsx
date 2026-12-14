@@ -122,8 +122,9 @@ export default function QorvexPanel({ api, authToken }: Props) {
       <p className="muted-note">{countPost(draft)}/270 minimum · {draft.length}/280 total characters. Spaces count; line breaks are excluded from the minimum.</p>
       <div className="composer-actions">
         <button className="secondary-action compact" onClick={generate} disabled={busy || publishing}><RefreshCw size={15}/> Regenerate</button>
-        <button className="primary-action compact" onClick={publish} disabled={publishing || busy || countPost(draft)<270 || draft.length>280}><Send size={15}/> {publishing ? "Publishing…" : "Publish to X"}</button>
+        <button className="primary-action compact" onClick={publish} disabled={publishing || busy}><Send size={15}/> {publishing ? "Publishing…" : "Publish to X"}</button>
       </div>
+      {(countPost(draft) < 270 || draft.length > 280) && <p className="muted-note" role="status">Publishing is not ready: this post currently has {countPost(draft)} counted characters and {draft.length} total characters. It must have at least 270 characters (excluding line breaks) and no more than 280 total. Edit the post or regenerate it, then publish.</p>}
       <div className="schedule-time-row">
         <label>Schedule this post<input type="datetime-local" value={scheduledAt} onChange={e => setScheduledAt(e.target.value)}/></label>
         <button className="secondary-action compact" onClick={schedule} disabled={publishing || !scheduledAt || countPost(draft)<270 || draft.length>280}><CalendarDays size={15}/> Schedule</button>
