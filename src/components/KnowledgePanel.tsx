@@ -93,13 +93,13 @@ export default function KnowledgePanel({ api, authToken }: Props) {
 
   return <section className="panel page-panel knowledge-panel">
     <div className="panel-heading"><div><BrainCircuit/><h2>Your Knowledge</h2></div><span className="status-pill"><LockKeyhole size={13}/> Private</span></div>
-    <p className="section-copy">Give Qorvex useful context about your experience, projects, goals and writing preferences. Your saved notes stay in your Meiter account.</p>
+    <p className="section-copy">Build a private knowledge library for Qorvex using information you choose to add. Each account has its own separate library.</p>
 
     <div className="knowledge-entry">
       <h3>Add a knowledge note</h3>
-      <label>What is this about?
+      <label>Choose a category
         <select value={category} onChange={e => setCategory(e.target.value)}>
-          <option value="identity">About me</option><option value="experience">Experience</option><option value="opinion">Opinions</option><option value="values">Values</option><option value="projects">Projects</option><option value="goals">Goals</option><option value="voice">Writing style</option><option value="preferences">Preferences</option><option value="facts">Important facts</option>
+          <option value="personal_context">Personal context</option><option value="experience">Experience</option><option value="opinion">Opinions</option><option value="values">Values</option><option value="projects">Projects</option><option value="goals">Goals</option><option value="voice">Writing style</option><option value="preferences">Preferences</option><option value="facts">Important facts</option>
         </select>
       </label>
       <textarea value={content} onChange={e => setContent(e.target.value)} maxLength={6000} placeholder="Write something you want Qorvex to remember..."/>
