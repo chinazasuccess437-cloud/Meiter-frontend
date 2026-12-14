@@ -58,7 +58,7 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
   async function sync() {
     setBusy(true); setMessage("");
     try { const p = await request("/api/workflows/monitoring/sync", "POST"); setMessage("Synced " + p.synced + " recent X posts."); }
-    catch (e) { setMessage(e instanceof Error ? e.message : "X sync failed."); }
+    catch (e) { const detail = e instanceof Error ? e.message : "X sync failed."; setMessage(/402|payment required|credits|usage cap|billing/i.test(detail) ? "X API access limit: X returned HTTP 402 (Payment Required). Meiter is connected, but X is not allowing timeline access on the current API access level. Check your X Developer billing, plan and usage credits. This is an X API access issue, not a Meiter login error." : detail); }
     finally { setBusy(false); }
   }
   async function toggleMonitoring(value: boolean) {
@@ -82,7 +82,7 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
 
   if (section === "Engagement") return <section className="panel page-panel">
     <div className="panel-heading"><div><Heart/><h2>Engagement hub</h2></div></div>
-    <div className="empty-state"><Activity/><h3>Monitor your own X posts</h3><p>Meiter periodically imports your recent posts and metrics. It does not automatically reply to other accounts.</p>
+    <div className="empty-state"><Activity/><h3>Monitor your own X posts</h3><p>Meiter can import your recent posts and metrics when X API access is available. Automatic comment replies are not enabled yet.</p>
       <label><input type="checkbox" checked={enabled} onChange={e => toggleMonitoring(e.target.checked)}/> Enable periodic monitoring</label>
       <button className="primary-action compact" onClick={sync} disabled={busy}>{busy ? "Syncing..." : "Sync recent X posts now"}</button>
     </div>{message && <p>{message}</p>}
