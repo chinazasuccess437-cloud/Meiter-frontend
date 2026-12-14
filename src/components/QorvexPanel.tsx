@@ -59,14 +59,34 @@ export default function QorvexPanel({ api, authToken }: Props) {
     if (!draft.trim() || countPost(draft) < 270 || draft.length > 280) { setError("The post must contain 270–280 characters. Spaces count; line breaks do not count toward the minimum."); return; }
     setPublishing(true); setError(""); setMessage("");
     try {
-      const response = await fetch(api + "/api/workflows/publish", {
-        method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + authToken },
-        body: JSON.stringify({ text: draft.trim() })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Meiter could not publish this post.");
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 30000);
+      let response: Response;
+      try {
+        response = await fetch(api + "/api/workflows/publish", {
+          method: "POST",
+          signal: controller.signal,
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + authToken },
+          body: JSON.stringify({ text: draft.trim() })
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const detail = typeof data.error === "string" ? data.error : "Meiter could not publish this post.";
+        if (data.outcome === "unknown") {
+          throw new Error(detail + " Do not press Publish again until you have checked your X profile.");
+        }
+        throw new Error(detail);
+      }
+      if (data.published !== true || !data.xPostId) throw new Error("X did not return a confirmed post ID. Check your X profile before trying again.");
       setMessage(data.message || "Post published to X."); setDraft("");
-    } catch (e) { setError(e instanceof Error ? e.message : "Publishing failed. The post was not confirmed as published."); }
+    } catch (e) {
+      setError(e instanceof DOMException && e.name === "AbortError"
+        ? "Meiter stopped waiting for the publishing response. The result is unconfirmed. Check your X profile before trying again to avoid a duplicate."
+        : e instanceof Error ? e.message : "Publishing failed. Check your X profile before trying again.");
+    }
     finally { setPublishing(false); }
   }
 
