@@ -6,19 +6,19 @@ import AppShellEffects from "./components/AppShellEffects";
 import { DualArcSpinner, SkeletonShimmerCard } from "./components/LoadingPrimitives";
 import {
   Activity, BarChart3, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
-  CircleHelp, Command, Heart, Home, Menu, Pencil,
+  CircleHelp, Command, Home, Menu, Pencil,
   Plus, Search, Send, Settings, ShieldCheck, TrendingUp, X as XIcon,
   Zap, UserRound, UsersRound, FileText
 } from "lucide-react";
 
-type Section = "Dashboard" | "Qorvex" | "Posts & Threads" | "Schedule" | "Analytics" | "Engagement" | "Knowledge Engine" | "API Usage" | "Settings";
+type Section = "Dashboard" | "Qorvex" | "Posts & Threads" | "Schedule" | "Analytics" | "Knowledge Engine" | "API Usage" | "Settings";
 type DashboardData = { connected: boolean; handle: string | null; profileImageUrl?: string | null; totals: { posts: number; engagement: number; impressions: number }; usage: { used: number | null; limit: number | null; currency: string; status: string }; recent: Array<{ title: string; detail: string; createdAt: string }> };
 const API = (import.meta.env.VITE_API_BASE_URL || "https://meiter-backend.onrender.com").replace(/\/$/, "");
 const postCharacterCount = (value: string) => Array.from(value).filter(ch => ch !== String.fromCharCode(10) && ch !== String.fromCharCode(13)).length;
 const nav: Array<{ label: Section; icon: typeof Home }> = [
   { label: "Dashboard", icon: Home }, { label: "Qorvex", icon: BrainCircuit }, { label: "Posts & Threads", icon: Pencil },
   { label: "Schedule", icon: CalendarDays }, { label: "Analytics", icon: BarChart3 },
-  { label: "Engagement", icon: Heart }, { label: "Knowledge Engine", icon: BrainCircuit },
+  { label: "Knowledge Engine", icon: BrainCircuit },
   { label: "API Usage", icon: Zap }, { label: "Settings", icon: Settings }
 ];
 const emptyData: DashboardData = { connected: false, handle: null, totals: { posts: 0, engagement: 0, impressions: 0 }, usage: { used: null, limit: null, currency: "USD", status: "Not configured" }, recent: [] };
@@ -189,7 +189,6 @@ function App() {
         {section==="Posts & Threads" && <section className="panel page-panel"><div className="panel-heading"><div><Pencil/><h2>Your posts & threads</h2></div><button className="primary-action compact" onClick={()=>setComposerOpen(true)}><Plus size={16}/> Create post</button></div><div className="empty-state"><FileText/><h3>Your content starts here</h3><p>Draft posts and threads, then review them before publishing. Your X account must be connected before anything can be published.</p><button className="primary-action compact" onClick={()=>setComposerOpen(true)}>Write a post</button></div></section>}
         {section==="Schedule" && <WorkflowPanel api={API} authToken={authToken} section="Schedule"/>}
         {section==="Analytics" && <WorkflowPanel api={API} authToken={authToken} section="Analytics"/>}
-        {section==="Engagement" && <WorkflowPanel api={API} authToken={authToken} section="Engagement"/>}
         {section==="Knowledge Engine" && <KnowledgePanel api={API} authToken={authToken}/>}
         {section==="API Usage" && <WorkflowPanel api={API} authToken={authToken} section="API Usage"/>}
         {section==="Settings" && <section className="settings-grid"><article className="panel setting-card"><div className="panel-heading"><div><UserRound/><h2>X account</h2></div></div><p>Connect your own X account using official authorization. Meiter will not ask you to paste API secrets into the dashboard.</p>{emailRequired && <div className="email-capture"><label htmlFor="approval-email">Email for approvals and account notifications</label><input id="approval-email" type="email" value={approvalEmail} onChange={e=>setApprovalEmail(e.target.value)} placeholder="you@example.com"/><button className="primary-action compact" onClick={saveApprovalEmail}>Save email and send verification</button></div>}<button className="primary-action compact" onClick={connectWithX} disabled={xConnecting}><ShieldCheck size={16}/> {xConnecting?"Connecting to X…":"Connect with X"}</button></article><article className="panel setting-card"><div className="panel-heading"><div><ShieldCheck/><h2>Privacy & security</h2></div></div><p>Tokens will be stored encrypted on the backend. Publishing and reply permissions will be limited to the access you authorize.</p></article><article className="panel setting-card"><div className="panel-heading"><div><CircleHelp/><h2>Workspace status</h2></div></div><p>Backend: <b>{apiState}</b><br/>X connection: <b>{data.connected?"Connected":"Not connected"}</b><br/>Data mode: <b>Live integration pending</b></p></article></section>}
