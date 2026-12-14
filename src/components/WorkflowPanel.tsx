@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Activity, BarChart3, CalendarDays, Heart, ShieldCheck, Zap } from "lucide-react";
 
-type Props = { api: string; authToken: string; section: "Schedule" | "Analytics" | "Engagement" | "API Usage" };\nconst postCharacterCount = (value: string) => value.replace(/[\\r\\n]/g, "").length;
+type Props = { api: string; authToken: string; section: "Schedule" | "Analytics" | "Engagement" | "API Usage" };
+const postCharacterCount = (value: string) => value.replace(/[\\r\
+]/g, "").length;
 export default function WorkflowPanel({ api, authToken, section }: Props) {
   const [posts, setPosts] = useState<any[]>([]);
   const [text, setText] = useState("");
@@ -11,7 +13,11 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
   const [enabled, setEnabled] = useState(false);
   const [daily, setDaily] = useState("0.25");
   const [monthly, setMonthly] = useState("5");
-  const [usage, setUsage] = useState<any>(null);\n  const [dailyTimes, setDailyTimes] = useState<string[]>([""]);\n  const [postingTimezone, setPostingTimezone] = useState("Africa/Lagos");\n  const [replyDelay, setReplyDelay] = useState("5");\n  const [replyDelayUnit, setReplyDelayUnit] = useState("minutes");
+  const [usage, setUsage] = useState<any>(null);
+  const [dailyTimes, setDailyTimes] = useState<string[]>([""]);
+  const [postingTimezone, setPostingTimezone] = useState("Africa/Lagos");
+  const [replyDelay, setReplyDelay] = useState("5");
+  const [replyDelayUnit, setReplyDelayUnit] = useState("minutes");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -38,7 +44,18 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
     } catch (e) { setMessage(e instanceof Error ? e.message : "Could not analyze account data."); }
     finally { setBusy(false); }
   }
-  async function loadUsage() { const p = await request("/api/workflows/usage"); setUsage(p); setDaily(String(p.limits.dailyUsd)); setMonthly(String(p.limits.monthlyUsd)); }\n  async function loadPreferences() { const p = await request("/api/workflows/preferences"); setDailyTimes(p.dailyTimes?.length ? p.dailyTimes : [""]); setPostingTimezone(p.postingTimezone || "Africa/Lagos"); const minutes = Number(p.replyDelayMinutes || 5); if (minutes % 1440 === 0) { setReplyDelay(String(minutes / 1440)); setReplyDelayUnit("days"); } else if (minutes % 60 === 0) { setReplyDelay(String(minutes / 60)); setReplyDelayUnit("hours"); } else { setReplyDelay(String(minutes)); setReplyDelayUnit("minutes"); } }\n  async function savePreferences() {\n    const value = Number(replyDelay);\n    const multiplier = replyDelayUnit === "days" ? 1440 : replyDelayUnit === "hours" ? 60 : 1;\n    const replyDelayMinutes = Math.round(value * multiplier);\n    if (!Number.isFinite(value) || value <= 0 || replyDelayMinutes < 5 || replyDelayMinutes > 43200) { setMessage("Reply delay must be at least 5 minutes and no more than 30 days."); return; }\n    setBusy(true); setMessage("");\n    try { const p = await request("/api/workflows/preferences", "POST", { dailyTimes: dailyTimes.filter(Boolean), postingTimezone, replyDelayMinutes }); setDailyTimes(p.dailyTimes.length ? p.dailyTimes : [""]); setMessage("Daily posting times and reply delay saved."); }\n    catch (e) { setMessage(e instanceof Error ? e.message : "Could not save these settings."); }\n    finally { setBusy(false); }\n  }
+  async function loadUsage() { const p = await request("/api/workflows/usage"); setUsage(p); setDaily(String(p.limits.dailyUsd)); setMonthly(String(p.limits.monthlyUsd)); }
+  async function loadPreferences() { const p = await request("/api/workflows/preferences"); setDailyTimes(p.dailyTimes?.length ? p.dailyTimes : [""]); setPostingTimezone(p.postingTimezone || "Africa/Lagos"); const minutes = Number(p.replyDelayMinutes || 5); if (minutes % 1440 === 0) { setReplyDelay(String(minutes / 1440)); setReplyDelayUnit("days"); } else if (minutes % 60 === 0) { setReplyDelay(String(minutes / 60)); setReplyDelayUnit("hours"); } else { setReplyDelay(String(minutes)); setReplyDelayUnit("minutes"); } }
+  async function savePreferences() {
+    const value = Number(replyDelay);
+    const multiplier = replyDelayUnit === "days" ? 1440 : replyDelayUnit === "hours" ? 60 : 1;
+    const replyDelayMinutes = Math.round(value * multiplier);
+    if (!Number.isFinite(value) || value <= 0 || replyDelayMinutes < 5 || replyDelayMinutes > 43200) { setMessage("Reply delay must be at least 5 minutes and no more than 30 days."); return; }
+    setBusy(true); setMessage("");
+    try { const p = await request("/api/workflows/preferences", "POST", { dailyTimes: dailyTimes.filter(Boolean), postingTimezone, replyDelayMinutes }); setDailyTimes(p.dailyTimes.length ? p.dailyTimes : [""]); setMessage("Daily posting times and reply delay saved."); }
+    catch (e) { setMessage(e instanceof Error ? e.message : "Could not save these settings."); }
+    finally { setBusy(false); }
+  }
   useEffect(() => {
     if (!authToken) return;
     if (section === "Schedule") { loadSchedule().catch(e => setMessage(e.message)); loadPreferences().catch(e => setMessage(e.message)); }
@@ -89,7 +106,8 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
       </div>
       <button className="primary-action compact" disabled={busy} onClick={savePreferences}>{busy ? "Saving..." : "Save schedule and reply settings"}</button>
     </div>
-    <textarea value={text} maxLength={280} onChange={e => setText(e.target.value)} placeholder="Write your post (270–280 characters)..."/>\n    <p className="muted-note">{postCharacterCount(text)}/270 minimum · {text.length}/280 total characters. Spaces count; line breaks are excluded from the minimum.</p>
+    <textarea value={text} maxLength={280} onChange={e => setText(e.target.value)} placeholder="Write your post (270–280 characters)..."/>
+    <p className="muted-note">{postCharacterCount(text)}/270 minimum · {text.length}/280 total characters. Spaces count; line breaks are excluded from the minimum.</p>
     <input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)}/>
     <button className="primary-action compact" disabled={busy || !when || postCharacterCount(text)<270 || text.length>280} onClick={schedule}>{busy ? "Saving..." : "Schedule post"}</button>
     <p className="muted-note">Meiter publishes scheduled posts automatically. You can schedule up to 4 posts per day, with at least 1 hour between posting times.</p>
