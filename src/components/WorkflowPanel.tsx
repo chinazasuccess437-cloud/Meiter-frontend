@@ -51,7 +51,7 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
 
   async function schedule() {
     setBusy(true); setMessage("");
-    try { await request("/api/workflows/schedule", "POST", { text, scheduledAt: new Date(when).toISOString() }); setText(""); setWhen(""); setMessage("Scheduled. Meiter will email you for approval before publishing."); await loadSchedule(); }
+    try { await request("/api/workflows/schedule", "POST", { text, scheduledAt: new Date(when).toISOString() }); setText(""); setWhen(""); setMessage("Scheduled. Meiter will publish it to X at your selected time."); await loadSchedule(); }
     catch (e) { setMessage(e instanceof Error ? e.message : "Could not schedule."); }
     finally { setBusy(false); }
   }
@@ -75,7 +75,7 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
     <textarea value={text} maxLength={280} onChange={e => setText(e.target.value)} placeholder="Write your post (280 characters maximum)..."/>
     <input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)}/>
     <button className="primary-action compact" disabled={busy || !text.trim() || !when} onClick={schedule}>{busy ? "Saving..." : "Schedule post"}</button>
-    <p className="muted-note">When the time arrives, Meiter emails you a one-time approval link. The post is not published until you confirm.</p>
+    <p className="muted-note">Meiter publishes scheduled posts automatically. You can schedule up to 4 posts per day, with at least 1 hour between posting times.</p>
     <div className="knowledge-list">{posts.map(p => <div key={p.id}><CalendarDays size={16}/><span>{p.text}<br/><small>{new Date(p.scheduledAt).toLocaleString()} · {p.status}</small></span></div>)}</div>
     {message && <p>{message}</p>}
   </section>;
