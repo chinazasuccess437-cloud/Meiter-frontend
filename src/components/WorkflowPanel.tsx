@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { Activity, BarChart3, CalendarDays, Heart, ShieldCheck, Zap } from "lucide-react";
 
 type Props = { api: string; authToken: string; section: "Schedule" | "Analytics" | "Engagement" | "API Usage" };
-const postCharacterCount = (value: string) => value.replace(/[\\r\
-]/g, "").length;
+const postCharacterCount = (value: string) => Array.from(value).filter(ch => ch !== String.fromCharCode(10) && ch !== String.fromCharCode(13)).length;
 export default function WorkflowPanel({ api, authToken, section }: Props) {
   const [posts, setPosts] = useState<any[]>([]);
   const [text, setText] = useState("");
