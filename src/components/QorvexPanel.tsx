@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { BrainCircuit, Sparkles, Send, CalendarDays, RefreshCw, Copy, Check } from "lucide-react";
 
 type Props = { api: string; authToken: string; onPostGenerated: () => void };
-const countPost = (value: string) => Array.from(value).filter(ch => ch !== "\n" && ch !== "\r").length;
-
 export default function QorvexPanel({ api, authToken, onPostGenerated }: Props) {
   const [knowledgeCount, setKnowledgeCount] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
