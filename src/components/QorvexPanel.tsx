@@ -81,7 +81,7 @@ export default function QorvexPanel({ api, authToken }: Props) {
         throw new Error(detail);
       }
       if (data.published !== true || !data.xPostId) throw new Error("X did not return a confirmed post ID. Check your X profile before trying again.");
-      setMessage(data.message || "Post published to X."); setDraft("");
+      setMessage((data.message || "Post published to X.") + (data.emailSent ? " Status email sent." : " Status email not sent — verify your email address and check Brevo configuration.")); setDraft("");
     } catch (e) {
       setError(e instanceof DOMException && e.name === "AbortError"
         ? "Meiter stopped waiting for the publishing response. The result is unconfirmed. Check your X profile before trying again to avoid a duplicate."
@@ -100,7 +100,7 @@ export default function QorvexPanel({ api, authToken }: Props) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Meiter could not schedule this post.");
-      setMessage(data.message || "Post scheduled."); setDraft(""); setScheduledAt("");
+      setMessage((data.message || "Post scheduled.") + (data.emailSent ? " Confirmation email sent." : " Confirmation email not sent — verify your email address and check Brevo configuration.")); setDraft(""); setScheduledAt("");
     } catch (e) { setError(e instanceof Error ? e.message : "Scheduling failed."); }
     finally { setPublishing(false); }
   }
