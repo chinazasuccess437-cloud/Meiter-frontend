@@ -32,6 +32,7 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
     if (section === "Schedule") loadSchedule().catch(e => setMessage(e.message));
     if (section === "Analytics") loadAnalytics().catch(e => setMessage(e.message));
     if (section === "API Usage") loadUsage().catch(e => setMessage(e.message));
+    if (section === "Engagement") request("/api/workflows/monitoring").then(p => setEnabled(p.monitoringEnabled)).catch(e => setMessage(e.message));
   }, [section, authToken]);
 
   if (!authToken) return <section className="panel page-panel"><div className="empty-state"><ShieldCheck/><h3>Connect with X first</h3><p>Sign in to enable this workspace feature.</p></div></section>;
