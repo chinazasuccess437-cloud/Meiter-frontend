@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrainCircuit, Sparkles, Send, CalendarDays, RefreshCw } from "lucide-react";
+import { BrainCircuit, Sparkles, Send, CalendarDays, RefreshCw, Copy, Check } from "lucide-react";
 
 type Props = { api: string; authToken: string };
 const countPost = (value: string) => Array.from(value).filter(ch => ch !== "\n" && ch !== "\r").length;
@@ -9,6 +9,7 @@ export default function QorvexPanel({ api, authToken }: Props) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [scheduledAt, setScheduledAt] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -53,6 +54,31 @@ export default function QorvexPanel({ api, authToken }: Props) {
         ? "Qorvex took too long to respond. Please try again; the request was stopped."
         : e instanceof Error ? e.message : "Post generation failed.");
     } finally { setBusy(false); }
+  }
+
+  async function copyPost() {
+    if (!draft.trim()) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(draft);
+      } else {
+        const field = document.createElement("textarea");
+        field.value = draft;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        const copiedSuccessfully = document.execCommand("copy");
+        document.body.removeChild(field);
+        if (!copiedSuccessfully) throw new Error("Copy is not supported by this browser. Select and copy the post manually.");
+      }
+      setCopied(true);
+      setMessage("Post copied. You can paste it into X.");
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not copy the post. Select and copy it manually.");
+    }
   }
 
   async function publish() {
@@ -121,6 +147,7 @@ export default function QorvexPanel({ api, authToken }: Props) {
       <textarea value={draft} onChange={e => setDraft(e.target.value)} maxLength={280}/>
       <p className="muted-note">{Array.from(draft.trim()).length}/280 characters. Minimum 1; maximum 280.</p>
       <div className="composer-actions">
+        <button className="secondary-action compact" onClick={copyPost} disabled={!draft.trim()}><>{copied ? <Check size={15}/> : <Copy size={15}/>} {copied ? "Copied!" : "Copy text"}</></button>
         <button className="secondary-action compact" onClick={generate} disabled={busy || publishing}><RefreshCw size={15}/> Regenerate</button>
         <button className="primary-action compact" onClick={publish} disabled={publishing || busy}><Send size={15}/> {publishing ? "Publishing…" : "Publish to X"}</button>
       </div>
