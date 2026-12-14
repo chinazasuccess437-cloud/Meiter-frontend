@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Activity, BarChart3, CalendarDays, Heart, ShieldCheck, Zap } from "lucide-react";
+import { BarChart3, CalendarDays, ShieldCheck, Zap } from "lucide-react";
 
-type Props = { api: string; authToken: string; section: "Schedule" | "Analytics" | "Engagement" | "API Usage" };
+type Props = { api: string; authToken: string; section: "Schedule" | "Analytics" | "API Usage" };
 const postCharacterCount = (value: string) => Array.from(value).filter(ch => ch !== String.fromCharCode(10) && ch !== String.fromCharCode(13)).length;
 export default function WorkflowPanel({ api, authToken, section }: Props) {
   const [posts, setPosts] = useState<any[]>([]);
@@ -9,14 +9,11 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
   const [when, setWhen] = useState("");
   const [analytics, setAnalytics] = useState<any>(null);
   const [analysis, setAnalysis] = useState("");
-  const [enabled, setEnabled] = useState(false);
   const [daily, setDaily] = useState("0.25");
   const [monthly, setMonthly] = useState("5");
   const [usage, setUsage] = useState<any>(null);
   const [dailyTimes, setDailyTimes] = useState<string[]>([""]);
   const [postingTimezone, setPostingTimezone] = useState("Africa/Lagos");
-  const [replyDelay, setReplyDelay] = useState("5");
-  const [replyDelayUnit, setReplyDelayUnit] = useState("minutes");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -44,14 +41,10 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
     finally { setBusy(false); }
   }
   async function loadUsage() { const p = await request("/api/workflows/usage"); setUsage(p); setDaily(String(p.limits.dailyUsd)); setMonthly(String(p.limits.monthlyUsd)); }
-  async function loadPreferences() { const p = await request("/api/workflows/preferences"); setDailyTimes(p.dailyTimes?.length ? p.dailyTimes : [""]); setPostingTimezone(p.postingTimezone || "Africa/Lagos"); const minutes = Number(p.replyDelayMinutes || 5); if (minutes % 1440 === 0) { setReplyDelay(String(minutes / 1440)); setReplyDelayUnit("days"); } else if (minutes % 60 === 0) { setReplyDelay(String(minutes / 60)); setReplyDelayUnit("hours"); } else { setReplyDelay(String(minutes)); setReplyDelayUnit("minutes"); } }
+  async function loadPreferences() { const p = await request("/api/workflows/preferences"); setDailyTimes(p.dailyTimes?.length ? p.dailyTimes : [""]); setPostingTimezone(p.postingTimezone || "Africa/Lagos"); }
   async function savePreferences() {
-    const value = Number(replyDelay);
-    const multiplier = replyDelayUnit === "days" ? 1440 : replyDelayUnit === "hours" ? 60 : 1;
-    const replyDelayMinutes = Math.round(value * multiplier);
-    if (!Number.isFinite(value) || value <= 0 || replyDelayMinutes < 5 || replyDelayMinutes > 43200) { setMessage("Reply delay must be at least 5 minutes and no more than 30 days."); return; }
     setBusy(true); setMessage("");
-    try { const p = await request("/api/workflows/preferences", "POST", { dailyTimes: dailyTimes.filter(Boolean), postingTimezone, replyDelayMinutes }); setDailyTimes(p.dailyTimes.length ? p.dailyTimes : [""]); setMessage("Daily posting times and reply delay saved."); }
+    try { const p = await request("/api/workflows/preferences", "POST", { dailyTimes: dailyTimes.filter(Boolean), postingTimezone }); setDailyTimes(p.dailyTimes.length ? p.dailyTimes : [""]); setMessage("Daily posting times saved."); }
     catch (e) { setMessage(e instanceof Error ? e.message : "Could not save these settings."); }
     finally { setBusy(false); }
   }
@@ -60,7 +53,6 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
     if (section === "Schedule") { loadSchedule().catch(e => setMessage(e.message)); loadPreferences().catch(e => setMessage(e.message)); }
     if (section === "Analytics") loadAnalytics().catch(e => setMessage(e.message));
     if (section === "API Usage") loadUsage().catch(e => setMessage(e.message));
-    if (section === "Engagement") { request("/api/workflows/monitoring").then(p => setEnabled(p.monitoringEnabled)).catch(e => setMessage(e.message)); loadPreferences().catch(e => setMessage(e.message)); }
   }, [section, authToken]);
 
   if (!authToken) return <section className="panel page-panel"><div className="empty-state"><ShieldCheck/><h3>Connect with X first</h3><p>Sign in to enable this workspace feature.</p></div></section>;
@@ -70,16 +62,6 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
     try { await request("/api/workflows/schedule", "POST", { text, scheduledAt: new Date(when).toISOString() }); setText(""); setWhen(""); setMessage("Scheduled. Meiter will publish it to X at your selected time."); await loadSchedule(); }
     catch (e) { setMessage(e instanceof Error ? e.message : "Could not schedule."); }
     finally { setBusy(false); }
-  }
-  async function sync() {
-    setBusy(true); setMessage("");
-    try { const p = await request("/api/workflows/monitoring/sync", "POST"); setMessage("Synced " + p.synced + " recent X posts."); }
-    catch (e) { const detail = e instanceof Error ? e.message : "X sync failed."; setMessage(/402|payment required|credits|usage cap|billing/i.test(detail) ? "X API access limit: X returned HTTP 402 (Payment Required). Meiter is connected, but X is not allowing timeline access on the current API access level. Check your X Developer billing, plan and usage credits. This is an X API access issue, not a Meiter login error." : detail); }
-    finally { setBusy(false); }
-  }
-  async function toggleMonitoring(value: boolean) {
-    try { const p = await request("/api/workflows/monitoring", "POST", { enabled: value }); setEnabled(p.monitoringEnabled); setMessage(value ? "Periodic monitoring enabled." : "Periodic monitoring paused."); }
-    catch (e) { setMessage(e instanceof Error ? e.message : "Could not change monitoring."); }
   }
   async function saveLimits() {
     try { await request("/api/workflows/usage/limits", "POST", { dailyUsd: Number(daily), monthlyUsd: Number(monthly) }); setMessage("Usage limits saved."); await loadUsage(); }
@@ -97,13 +79,7 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
       </div>)}
       <button type="button" className="secondary-action compact" disabled={dailyTimes.length >= 4} onClick={() => setDailyTimes(current => [...current, ""])}>Add daily time</button>
       <label>Timezone<input value={postingTimezone} onChange={e => setPostingTimezone(e.target.value)} placeholder="Africa/Lagos (Nigeria)"/></label>
-      <h3>Automatic reply delay</h3>
-      <p className="muted-note">Set how long Meiter should wait before publishing a prepared reply. The delay starts at 5 minutes. Automatic replies remain unavailable until X grants Meiter access to read comments and mentions.</p>
-      <div className="schedule-time-row">
-        <label>Wait<input type="number" min="1" value={replyDelay} onChange={e => setReplyDelay(e.target.value)}/></label>
-        <label>Unit<select value={replyDelayUnit} onChange={e => setReplyDelayUnit(e.target.value)}><option value="minutes">Minutes</option><option value="hours">Hours</option><option value="days">Days</option></select></label>
-      </div>
-      <button className="primary-action compact" disabled={busy} onClick={savePreferences}>{busy ? "Saving..." : "Save schedule and reply settings"}</button>
+      <button className="primary-action compact" disabled={busy} onClick={savePreferences}>{busy ? "Saving..." : "Save posting times"}</button>
     </div>
     <textarea value={text} maxLength={280} onChange={e => setText(e.target.value)} placeholder="Write your post (270–280 characters)..."/>
     <p className="muted-note">{postCharacterCount(text)}/270 minimum · {text.length}/280 total characters. Spaces count; line breaks are excluded from the minimum.</p>
@@ -112,21 +88,6 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
     <p className="muted-note">Meiter publishes scheduled posts automatically. You can schedule up to 4 posts per day, with at least 1 hour between posting times.</p>
     <div className="knowledge-list">{posts.map(p => <div key={p.id}><CalendarDays size={16}/><span>{p.text}<br/><small>{new Date(p.scheduledAt).toLocaleString()} · {p.status}</small></span></div>)}</div>
     {message && <p>{message}</p>}
-  </section>;
-
-  if (section === "Engagement") return <section className="panel page-panel">
-    <div className="panel-heading"><div><Heart/><h2>Engagement hub</h2></div></div>
-    <div className="knowledge-entry">
-      <h3>Reply timing</h3>
-      <p className="muted-note">Your chosen delay is saved in Schedule. Qorvex can use your private Knowledge Engine to prepare a relevant reply, but X currently blocks the comment-reading request. Automatic reply publishing is therefore kept off; Meiter will not pretend it is running.</p>
-      <button className="secondary-action compact" onClick={() => loadPreferences().catch(e => setMessage(e.message))}>Refresh saved reply delay</button>
-      <div className="schedule-time-row"><label>Delay<input type="number" value={replyDelay} onChange={e => setReplyDelay(e.target.value)}/></label><label>Unit<select value={replyDelayUnit} onChange={e => setReplyDelayUnit(e.target.value)}><option value="minutes">Minutes</option><option value="hours">Hours</option><option value="days">Days</option></select></label></div>
-      <button className="primary-action compact" disabled={busy} onClick={savePreferences}>{busy ? "Saving..." : "Save reply delay"}</button>
-    </div>
-    <div className="empty-state"><Activity/><h3>Monitor your own X posts</h3><p>Meiter can import your recent posts and metrics when X API access is available. Automatic comment replies are not enabled yet.</p>
-      <label><input type="checkbox" checked={enabled} onChange={e => toggleMonitoring(e.target.checked)}/> Enable periodic monitoring</label>
-      <button className="primary-action compact" onClick={sync} disabled={busy}>{busy ? "Syncing..." : "Sync recent X posts now"}</button>
-    </div>{message && <p>{message}</p>}
   </section>;
 
   if (section === "Analytics") return <section className="panel page-panel">
