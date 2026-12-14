@@ -117,7 +117,7 @@ function App() {
   }, [authToken]);
 
   const title = section === "Dashboard" ? (data.connected ? "Your X Workspace" : "Your Workspace") : section;
-  const profileImage = data.profileImageUrl ? data.profileImageUrl.replace(/_normal(?=\\.)/i, "_400x400") : null;
+  const profileImage = data.profileImageUrl ? data.profileImageUrl.replace(/_normal(?=\.)/i, "_400x400") : null;
   const visibleNav = nav.filter(item => item.label.toLowerCase().includes(search.toLowerCase()));
   const connectWithX = () => { window.location.href = `${API}/api/auth/x/start`; };
   const loadNotifications = async () => {
