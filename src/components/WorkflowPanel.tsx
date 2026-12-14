@@ -81,11 +81,7 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
       <label>Timezone<input value={postingTimezone} onChange={e => setPostingTimezone(e.target.value)} placeholder="Africa/Lagos (Nigeria)"/></label>
       <button className="primary-action compact" disabled={busy} onClick={savePreferences}>{busy ? "Saving..." : "Save posting times"}</button>
     </div>
-    <textarea value={text} maxLength={280} onChange={e => setText(e.target.value)} placeholder="Write your post (270–280 characters)..."/>
-    <p className="muted-note">{postCharacterCount(text)}/270 minimum · {text.length}/280 total characters. Spaces count; line breaks are excluded from the minimum.</p>
-    <input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)}/>
-    <button className="primary-action compact" disabled={busy || !when || postCharacterCount(text)<270 || text.length>280} onClick={schedule}>{busy ? "Saving..." : "Schedule post"}</button>
-    <p className="muted-note">Meiter publishes scheduled posts automatically. You can schedule up to 4 posts per day, with at least 1 hour between posting times.</p>
+    <p className="muted-note">Create posts in Qorvex using your saved Knowledge Engine. Review the generated post there, then schedule it from the Qorvex Post Studio. Meiter publishes approved scheduled posts automatically.</p>
     <div className="knowledge-list">{posts.map(p => <div key={p.id}><CalendarDays size={16}/><span>{p.text}<br/><small>{new Date(p.scheduledAt).toLocaleString()} · {p.status}</small></span></div>)}</div>
     {message && <p>{message}</p>}
   </section>;
