@@ -4,7 +4,7 @@ import WorkflowPanel from "./components/WorkflowPanel";
 import KnowledgePanel from "./components/KnowledgePanel";
 import {
   Activity, BarChart3, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
-  CircleHelp, Command, Heart, Home, Menu, MessageCircle, Pencil,
+  CircleHelp, Command, Heart, Home, Menu, Pencil,
   Plus, Search, Send, Settings, ShieldCheck, Sparkles, TrendingUp, X as XIcon,
   Zap, UserRound, UsersRound, FileText, LoaderCircle
 } from "lucide-react";
