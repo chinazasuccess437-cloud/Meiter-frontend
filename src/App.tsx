@@ -138,7 +138,8 @@ function App() {
   };
   const saveDraft = () => { if (!draft.trim()) return; setSaved(true); setNotice("Draft saved in this session."); setComposerOpen(false); };
   const publishDraft = async () => {
-    if (!draft.trim() || !authToken || publishing) return;\n    if (postCharacterCount(draft) < 270 || draft.length > 280) { setNotice("Each X post must contain 270–280 characters. Spaces count; line breaks do not count toward the 270 minimum."); return; }
+    if (!draft.trim() || !authToken || publishing) return;
+    if (postCharacterCount(draft) < 270 || draft.length > 280) { setNotice("Each X post must contain 270–280 characters. Spaces count; line breaks do not count toward the 270 minimum."); return; }
     setPublishing(true);
     setNotice("");
     try {
