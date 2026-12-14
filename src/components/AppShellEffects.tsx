@@ -38,7 +38,7 @@ export default function AppShellEffects() {
   }
 
   return <>
-    {!online && <div className="meiter-offline" role="status"><WifiOff size={17}/><span>You are offline. Changes are saved locally.</span><button onClick={retry} disabled={retrying}>{retrying ? "Retrying…" : "Retry"}</button></div>}
+    {!online && <div className="meiter-offline" role="status"><WifiOff size={17}/><span>You are offline. Changes may not sync until you reconnect.</span><button onClick={retry} disabled={retrying}>{retrying ? "Retrying…" : "Retry"}</button></div>}
     {showSplash && <div className="meiter-splash" role="status" aria-label="Loading Meiter">
       <div className="splash-aura"><div className="splash-petal p1"/><div className="splash-petal p2"/><div className="splash-petal p3"/><div className="splash-petal p4"/>
         <div className="splash-logo"><span>M</span><i/></div>
