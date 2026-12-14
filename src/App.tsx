@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import QorvexPanel from "./components/QorvexPanel";
 import {
   Activity, BarChart3, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
   CircleHelp, Command, Heart, Home, Menu, MessageCircle, Pencil,
@@ -6,11 +7,11 @@ import {
   Zap, UserRound, UsersRound, FileText, LoaderCircle
 } from "lucide-react";
 
-type Section = "Dashboard" | "Posts & Threads" | "Schedule" | "Analytics" | "Engagement" | "Knowledge Engine" | "API Usage" | "Settings";
+type Section = "Dashboard" | "Qorvex" | "Posts & Threads" | "Schedule" | "Analytics" | "Engagement" | "Knowledge Engine" | "API Usage" | "Settings";
 type DashboardData = { connected: boolean; handle: string | null; totals: { posts: number; engagement: number; impressions: number }; usage: { used: number | null; limit: number | null; currency: string; status: string }; recent: Array<{ title: string; detail: string; createdAt: string }> };
 const API = (import.meta.env.VITE_API_BASE_URL || "https://meiter-backend.onrender.com").replace(/\/$/, "");
 const nav: Array<{ label: Section; icon: typeof Home }> = [
-  { label: "Dashboard", icon: Home }, { label: "Posts & Threads", icon: Pencil },
+  { label: "Dashboard", icon: Home }, { label: "Qorvex", icon: BrainCircuit }, { label: "Posts & Threads", icon: Pencil },
   { label: "Schedule", icon: CalendarDays }, { label: "Analytics", icon: BarChart3 },
   { label: "Engagement", icon: Heart }, { label: "Knowledge Engine", icon: BrainCircuit },
   { label: "API Usage", icon: Zap }, { label: "Settings", icon: Settings }
@@ -122,6 +123,7 @@ function App() {
           <section className="dashboard-grid"><article className="panel performance-panel"><div className="panel-heading"><div><BarChart3/><h2>Performance Overview</h2></div><div className="period-tabs">{["7D","30D","90D","1Y"].map(p=><button key={p} className={period===p?"selected":""} onClick={()=>setPeriod(p)}>{p}</button>)}</div></div><Chart period={period}/></article><article className="panel quick-panel"><div className="panel-heading"><div><Zap/><h2>Quick Actions</h2></div></div><button className="primary-action" onClick={()=>setComposerOpen(true)}><Pencil size={17}/> Create Post</button><button className="secondary-action" onClick={()=>setSection("Schedule")}><CalendarDays size={17}/> Schedule Post</button><button className="secondary-action" onClick={()=>setSection("Analytics")}><BarChart3 size={17}/> View Analytics</button><button className="secondary-action" onClick={()=>setSection("Knowledge Engine")}><BrainCircuit size={17}/> Open Knowledge Engine</button></article></section>
           <section className="bottom-grid"><article className="panel activity-panel"><div className="panel-heading"><div><Activity/><h2>Recent Activity</h2></div><button className="text-action" onClick={()=>setSection("Engagement")}>See all <ArrowRightIcon/></button></div>{data.recent.length?data.recent.map((item,i)=><div className="activity-row" key={i}><span className="activity-dot"><Check size={16}/></span><div><b>{item.title}</b><small>{item.detail}</small></div><time>{item.createdAt}</time></div>):<div className="empty-activity"><div className="empty-symbol"><Activity/></div><b>No activity yet</b><span>Your recent publishing and engagement activity will appear here after you connect X.</span></div>}</article><article className="panel x-panel"><div className="panel-heading"><div><XBrand/><h2>Your X Connection</h2></div><span className={`status-pill ${data.connected?"live":""}`}>{data.connected?"Active":"Not connected"}</span></div><div className="x-profile"><div className="x-avatar">𝕏</div><div><b>{data.handle||"No X account connected"}</b><small>{data.connected?"Connected to Meiter":"Waiting for authorization"}</small></div></div><button className="secondary-action full" onClick={()=>setSection("Settings")}>Manage Connection <ChevronRight size={16}/></button></article></section>
         </>}
+        {section==="Qorvex" && <QorvexPanel api={API} authToken={authToken}/>}
         {section==="Posts & Threads" && <section className="panel page-panel"><div className="panel-heading"><div><Pencil/><h2>Your posts & threads</h2></div><button className="primary-action compact" onClick={()=>setComposerOpen(true)}><Plus size={16}/> Create post</button></div><div className="empty-state"><FileText/><h3>Your content starts here</h3><p>Draft posts and threads, then review them before publishing. Your X account must be connected before anything can be published.</p><button className="primary-action compact" onClick={()=>setComposerOpen(true)}>Write a post</button></div></section>}
         {section==="Schedule" && <section className="panel page-panel"><div className="panel-heading"><div><CalendarDays/><h2>Content calendar</h2></div><button className="primary-action compact" onClick={()=>setComposerOpen(true)}><Plus size={16}/> Schedule content</button></div><div className="empty-state"><CalendarDays/><h3>No scheduled posts</h3><p>Your publishing calendar will appear here. Scheduling will be enabled after secure X authorization and backend storage are ready.</p></div></section>}
         {section==="Analytics" && <section className="panel page-panel"><div className="panel-heading"><div><BarChart3/><h2>Account analytics</h2></div><span className="status-pill">Awaiting X connection</span></div><div className="empty-state"><TrendingUp/><h3>Your real performance data will appear here</h3><p>We won't fill this page with invented impressions, followers or engagement numbers.</p></div></section>}
