@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { BrainCircuit, Sparkles, Send, CalendarDays, RefreshCw, Copy, Check } from "lucide-react";
 
-type Props = { api: string; authToken: string };
+type Props = { api: string; authToken: string; onPostGenerated: () => void };
 const countPost = (value: string) => Array.from(value).filter(ch => ch !== "\n" && ch !== "\r").length;
 
-export default function QorvexPanel({ api, authToken }: Props) {
+export default function QorvexPanel({ api, authToken, onPostGenerated }: Props) {
   const [knowledgeCount, setKnowledgeCount] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -49,6 +49,7 @@ export default function QorvexPanel({ api, authToken }: Props) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Qorvex could not generate a post.");
       setDraft(String(data.reply || "").trim());
+      onPostGenerated();
     } catch (e) {
       setError(e instanceof DOMException && e.name === "AbortError"
         ? "Qorvex took too long to respond. Please try again; the request was stopped."
