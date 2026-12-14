@@ -8,7 +8,7 @@ import {
   Activity, BarChart3, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
   CircleHelp, Command, Heart, Home, Menu, Pencil,
   Plus, Search, Send, Settings, ShieldCheck, TrendingUp, X as XIcon,
-  Zap, UserRound, UsersRound, FileText, LoaderCircle
+  Zap, UserRound, UsersRound, FileText
 } from "lucide-react";
 
 type Section = "Dashboard" | "Qorvex" | "Posts & Threads" | "Schedule" | "Analytics" | "Engagement" | "Knowledge Engine" | "API Usage" | "Settings";
