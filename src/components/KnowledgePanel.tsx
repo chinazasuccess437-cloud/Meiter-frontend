@@ -46,7 +46,7 @@ export default function KnowledgePanel({ api, authToken }: Props) {
   }
 
   function splitIntoNotes(source: string) {
-    const paragraphs = source.split(/\\n\\s*\\n/).map(x => x.trim()).filter(Boolean);
+    const paragraphs = source.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
     const notes: { category: string; content: string }[] = [];
     let current = "";
     for (const paragraph of paragraphs) {
@@ -59,7 +59,7 @@ export default function KnowledgePanel({ api, authToken }: Props) {
       if ((current ? current.length + 2 : 0) + remaining.length > 5800) {
         if (current) notes.push({ category: "imported_document", content: current });
         current = remaining;
-      } else current = current ? current + "\\n\\n" + remaining : remaining;
+      } else current = current ? current + "\n\n" + remaining : remaining;
     }
     if (current) notes.push({ category: "imported_document", content: current });
     return notes;
