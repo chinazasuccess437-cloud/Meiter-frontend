@@ -50,7 +50,9 @@ export default function KnowledgePanel({ api, authToken }: Props) {
     setBusy(true); setMessage("");
     try {
       if (selectedFiles.length > 4) throw new Error("Choose no more than four files.");
-      if (selectedFiles.some(file => file.size > 100000)) throw new Error("Each file must be 100 KB or smaller.");
+      const totalBytes = selectedFiles.reduce((sum, file) => sum + file.size, 0);
+      if (totalBytes > 1000000) throw new Error("Your selected files exceed the 1,000 KB combined limit.");
+      if (selectedFiles.some(file => file.size > 1000000)) throw new Error("Each file must be 1,000 KB or smaller.");
       const form = new FormData();
       selectedFiles.forEach(file => form.append("files", file));
       const response = await fetch(api + "/api/knowledge/upload", {
@@ -94,10 +96,10 @@ export default function KnowledgePanel({ api, authToken }: Props) {
 
     <div className="knowledge-import">
       <div className="panel-heading"><div><Upload/><h2>Import a document</h2></div></div>
-      <p className="muted-note">Choose up to four PDF, TXT or Markdown files. Meiter extracts readable text and saves it to your private knowledge library. Each file can be up to 100 KB. Scanned PDFs without selectable text are not supported yet.</p>
+      <p className="muted-note">Choose up to four PDF, TXT or Markdown files. Meiter extracts readable text and saves it to your private knowledge library. All selected files can total up to 1,000 KB combined. Scanned PDFs without selectable text are not supported yet.</p>
       <label className="file-upload-card">
         <FileText size={22}/>
-        <span><b>{selectedFiles.length ? selectedFiles.map(file => file.name).join(", ") : "Choose up to four documents"}</b><small>{selectedFiles.length ? selectedFiles.length + " file(s) selected · " + Math.ceil(selectedFiles.reduce((sum, file) => sum + file.size, 0) / 1024) + " KB total" : "PDF, TXT or Markdown · Up to 4 files · 100 KB each"}</small></span>
+        <span><b>{selectedFiles.length ? selectedFiles.map(file => file.name).join(", ") : "Choose up to four documents"}</b><small>{selectedFiles.length ? selectedFiles.length + " file(s) selected · " + Math.ceil(selectedFiles.reduce((sum, file) => sum + file.size, 0) / 1024) + " KB total" : "PDF, TXT or Markdown · Up to 4 files · 1,000 KB total"}</small></span>
         <input ref={fileRef} type="file" accept=".pdf,.txt,.md,.markdown,application/pdf,text/plain,text/markdown" multiple onChange={e => setSelectedFiles(Array.from(e.target.files || []).slice(0, 4))}/>
       </label>
       <button className="primary-action compact" disabled={busy || !selectedFiles.length} onClick={importFiles}><Upload size={16}/> {busy ? "Importing…" : "Import files"}</button>
