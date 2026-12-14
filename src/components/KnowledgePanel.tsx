@@ -45,26 +45,6 @@ export default function KnowledgePanel({ api, authToken }: Props) {
     } finally { setBusy(false); }
   }
 
-  function splitIntoNotes(source: string) {
-    const paragraphs = source.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
-    const notes: { category: string; content: string }[] = [];
-    let current = "";
-    for (const paragraph of paragraphs) {
-      let remaining = paragraph;
-      while (remaining.length > 5800) {
-        if (current) { notes.push({ category: "imported_document", content: current }); current = ""; }
-        notes.push({ category: "imported_document", content: remaining.slice(0, 5800) });
-        remaining = remaining.slice(5800);
-      }
-      if ((current ? current.length + 2 : 0) + remaining.length > 5800) {
-        if (current) notes.push({ category: "imported_document", content: current });
-        current = remaining;
-      } else current = current ? current + "\n\n" + remaining : remaining;
-    }
-    if (current) notes.push({ category: "imported_document", content: current });
-    return notes;
-  }
-
   async function importFiles() {
     if (!selectedFiles.length) return;
     setBusy(true); setMessage("");
