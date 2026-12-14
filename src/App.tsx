@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 type Section = "Dashboard" | "Qorvex" | "Posts & Threads" | "Schedule" | "Analytics" | "Knowledge Engine" | "API Usage" | "Settings";
-type DashboardData = { connected: boolean; handle: string | null; profileImageUrl?: string | null; totals: { posts: number; engagement: number; impressions: number }; usage: { used: number | null; limit: number | null; currency: string; status: string }; recent: Array<{ title: string; detail: string; createdAt: string }> };
+type DashboardData = { connected: boolean; emailRequired?: boolean; handle: string | null; profileImageUrl?: string | null; totals: { posts: number; engagement: number; impressions: number }; usage: { used: number | null; limit: number | null; currency: string; status: string }; recent: Array<{ title: string; detail: string; createdAt: string }> };
 const API = (import.meta.env.VITE_API_BASE_URL || "https://meiter-backend.onrender.com").replace(/\/$/, "");
 const nav: Array<{ label: Section; icon: typeof Home }> = [
   { label: "Dashboard", icon: Home }, { label: "Qorvex", icon: BrainCircuit }, { label: "Posts & Threads", icon: Pencil },
@@ -49,6 +49,9 @@ function App() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const verification = params.get("emailVerification");
+    if (verification === "success") { setEmailRequired(false); setNotice("Email verified. Meiter can now send your post status emails."); params.delete("emailVerification"); window.history.replaceState({}, "", window.location.pathname + (params.toString() ? "?" + params.toString() : "")); }
+    else if (verification === "expired" || verification === "invalid") { setEmailRequired(true); setNotice("Your email verification link is invalid or expired. Save your email again to request a new link."); params.delete("emailVerification"); window.history.replaceState({}, "", window.location.pathname + (params.toString() ? "?" + params.toString() : "")); }
     const ticket = params.get("xLoginTicket");
     if (ticket) {
       setXConnecting(true);
@@ -98,7 +101,7 @@ function App() {
         if (!r.ok) throw new Error(payload.error || "Could not load your workspace.");
         return payload;
       })
-      .then((payload: DashboardData) => { if (live) { setData({ ...emptyData, ...payload, totals: { ...emptyData.totals, ...payload.totals }, usage: { ...emptyData.usage, ...payload.usage } }); setApiState("online"); } })
+      .then((payload: DashboardData) => { if (live) { setData({ ...emptyData, ...payload, totals: { ...emptyData.totals, ...payload.totals }, usage: { ...emptyData.usage, ...payload.usage } }); setEmailRequired(Boolean(payload.emailRequired)); setApiState("online"); } })
       .catch(error => {
         if (!live) return;
         if (error instanceof Error && /session|sign in|account could not be found/i.test(error.message)) {
@@ -127,7 +130,7 @@ function App() {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not save email.");
       setEmailRequired(false);
-      setNotice(payload.message || "Verification email sent.");
+      setNotice(payload.message || "Verification email sent. Check your inbox to activate post status emails.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not save email.");
     }
@@ -162,7 +165,7 @@ function App() {
         {section==="Analytics" && <WorkflowPanel api={API} authToken={authToken} section="Analytics"/>}
         {section==="Knowledge Engine" && <KnowledgePanel api={API} authToken={authToken}/>}
         {section==="API Usage" && <WorkflowPanel api={API} authToken={authToken} section="API Usage"/>}
-        {section==="Settings" && <section className="settings-grid"><article className="panel setting-card"><div className="panel-heading"><div><UserRound/><h2>X account</h2></div></div><p>Connect your own X account using official authorization. Meiter will not ask you to paste API secrets into the dashboard.</p>{emailRequired && <div className="email-capture"><label htmlFor="approval-email">Email for approvals and account notifications</label><input id="approval-email" type="email" value={approvalEmail} onChange={e=>setApprovalEmail(e.target.value)} placeholder="you@example.com"/><button className="primary-action compact" onClick={saveApprovalEmail}>Save email and send verification</button></div>}<button className="primary-action compact" onClick={connectWithX} disabled={xConnecting}><ShieldCheck size={16}/> {xConnecting?"Connecting to X…":"Connect with X"}</button></article><article className="panel setting-card"><div className="panel-heading"><div><ShieldCheck/><h2>Privacy & security</h2></div></div><p>Tokens will be stored encrypted on the backend. Publishing and reply permissions will be limited to the access you authorize.</p></article><article className="panel setting-card"><div className="panel-heading"><div><CircleHelp/><h2>Workspace status</h2></div></div><p>Backend: <b>{apiState}</b><br/>X connection: <b>{data.connected?"Connected":"Not connected"}</b><br/>Data mode: <b>Live integration pending</b></p></article></section>}
+        {section==="Settings" && <section className="settings-grid"><article className="panel setting-card"><div className="panel-heading"><div><UserRound/><h2>X account</h2></div></div><p>Connect your own X account using official authorization. Meiter will not ask you to paste API secrets into the dashboard.</p>{emailRequired && <div className="email-capture"><label htmlFor="approval-email">Email for post status and account notifications</label><input id="approval-email" type="email" value={approvalEmail} onChange={e=>setApprovalEmail(e.target.value)} placeholder="you@example.com"/><button className="primary-action compact" onClick={saveApprovalEmail}>Save email and send verification</button></div>}<button className="primary-action compact" onClick={connectWithX} disabled={xConnecting}><ShieldCheck size={16}/> {xConnecting?"Connecting to X…":"Connect with X"}</button></article><article className="panel setting-card"><div className="panel-heading"><div><ShieldCheck/><h2>Privacy & security</h2></div></div><p>Tokens will be stored encrypted on the backend. Publishing and reply permissions will be limited to the access you authorize.</p></article><article className="panel setting-card"><div className="panel-heading"><div><CircleHelp/><h2>Workspace status</h2></div></div><p>Backend: <b>{apiState}</b><br/>X connection: <b>{data.connected?"Connected":"Not connected"}</b><br/>Data mode: <b>Live integration pending</b></p></article></section>}
       </div>
     </main>
 
