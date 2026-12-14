@@ -18,3 +18,30 @@
 .dual-arc-spinner{display:block;flex:none;animation:dualArcRotate .9s linear infinite}@keyframes dualArcRotate{to{transform:rotate(360deg)}}
 .skeleton-card{width:100%;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;padding:14px;border-radius:14px;background:#151923}.skeleton-avatar{width:40px;height:40px;border-radius:50%}.skeleton-copy{display:flex;flex-direction:column;gap:9px}.skeleton-line{height:9px;border-radius:8px}.line-75{width:75%}.line-50{width:50%}.skeleton-media{grid-column:1/-1;width:100%;height:80px;border-radius:10px}.shimmer-block{position:relative;overflow:hidden;background:#ffffff12}.shimmer-block:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,#ffffff20,transparent);animation:skeletonSheen 1.5s linear infinite}@keyframes skeletonSheen{to{transform:translateX(200%)}}
 @media(prefers-reduced-motion:reduce){.dual-arc-spinner{animation-duration:2.5s}.shimmer-block:after{animation:none}}
+
+/* Knowledge Engine refinements */
+.knowledge-panel{max-width:1040px;margin:0 auto;padding:clamp(18px,3vw,30px)}
+.knowledge-panel>.panel-heading{margin-bottom:12px}
+.knowledge-panel .section-copy{max-width:760px;margin:0 0 24px}
+.knowledge-entry,.knowledge-import{padding:20px;margin:18px 0 22px;border:1px solid #26354b;border-radius:15px;background:linear-gradient(145deg,#111c2b,#0c1420)}
+.knowledge-entry h3{font:600 15px 'Space Grotesk';margin:0 0 15px;color:#eaf1ff}
+.knowledge-panel label{display:grid;gap:8px;color:#cbd7eb;font-size:12px;font-weight:600;margin:14px 0}
+.knowledge-panel select,.knowledge-panel input[type=file]{width:100%;background:#0a111d;border:1px solid #2b3a52;border-radius:10px;padding:12px;color:#eaf1ff}
+.knowledge-panel textarea{min-height:125px;line-height:1.65}
+.knowledge-panel .panel-heading h2{font-size:16px}
+.file-upload-card{display:flex!important;align-items:center;gap:14px;padding:18px;border:1px dashed #426184;border-radius:13px;background:#0b1726;cursor:pointer;transition:border-color .2s,background .2s}
+.file-upload-card:hover{border-color:#1685ff;background:#10213a}
+.file-upload-card>svg{color:#62adff;flex:none}
+.file-upload-card span{display:grid;gap:5px;min-width:0}
+.file-upload-card b{font-size:13px;overflow-wrap:anywhere}
+.file-upload-card small{color:#8fa1bd;font-size:11px;font-weight:400}
+.file-upload-card input{max-width:180px;margin-left:auto;font-size:11px}
+.knowledge-import>.panel-heading{margin-bottom:8px}
+.knowledge-import>.muted-note{line-height:1.6;margin:0 0 14px}
+.knowledge-message{padding:12px 14px;border:1px solid #28577d;border-radius:10px;background:#10233a;color:#c9e4ff;font-size:13px}
+.knowledge-panel .knowledge-list{margin-top:14px}
+.knowledge-panel .knowledge-list>div{align-items:flex-start;line-height:1.6;overflow-wrap:anywhere}
+.knowledge-panel .knowledge-list>div span{flex:1;min-width:0;white-space:pre-wrap}
+.knowledge-panel .knowledge-list>div button{flex:none}
+.composer-actions{display:flex;gap:9px;align-items:center}
+@media(max-width:620px){.knowledge-entry,.knowledge-import{padding:15px}.file-upload-card{align-items:flex-start;flex-wrap:wrap}.file-upload-card input{max-width:100%;width:100%;margin-left:0}.composer-actions{flex-wrap:wrap;justify-content:flex-end}}
