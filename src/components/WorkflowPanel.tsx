@@ -7,6 +7,7 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
   const [text, setText] = useState("");
   const [when, setWhen] = useState("");
   const [analytics, setAnalytics] = useState<any>(null);
+  const [analysis, setAnalysis] = useState("");
   const [enabled, setEnabled] = useState(false);
   const [daily, setDaily] = useState("0.25");
   const [monthly, setMonthly] = useState("5");
@@ -26,6 +27,17 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
   }
   async function loadSchedule() { const p = await request("/api/workflows/schedule"); setPosts(p.posts || []); }
   async function loadAnalytics() { const p = await request("/api/workflows/analytics"); setAnalytics(p); }
+  async function analyzeAnalytics() {
+    if (!analytics) return;
+    setBusy(true); setMessage(""); setAnalysis("");
+    try {
+      const sample = (analytics.posts || []).slice(0, 8).map((p: any) => ({ text: String(p.text || "").slice(0, 500), metrics: p.publicMetrics, createdAt: p.createdAtX }));
+      const prompt = "Analyze these real X account snapshots. Explain patterns, strongest content signals, weak signals, and practical next experiments. Do not claim causation or invent missing metrics. Aggregated metrics: " + JSON.stringify(analytics.totals) + ". Recent posts: " + JSON.stringify(sample);
+      const response = await fetch(api + "/api/qorvex/chat", { method: "POST", headers: { Authorization: "Bearer " + authToken, "Content-Type": "application/json" }, body: JSON.stringify({ mode: "strategy", message: prompt }) });
+      const result = await response.json(); if (!response.ok) throw new Error(result.error || "Qorvex analytics review failed."); setAnalysis(result.reply || "No analysis returned.");
+    } catch (e) { setMessage(e instanceof Error ? e.message : "Could not analyze account data."); }
+    finally { setBusy(false); }
+  }
   async function loadUsage() { const p = await request("/api/workflows/usage"); setUsage(p); setDaily(String(p.limits.dailyUsd)); setMonthly(String(p.limits.monthlyUsd)); }
   useEffect(() => {
     if (!authToken) return;
@@ -78,7 +90,7 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
 
   if (section === "Analytics") return <section className="panel page-panel">
     <div className="panel-heading"><div><BarChart3/><h2>Account analytics</h2></div><button className="secondary-action compact" onClick={() => loadAnalytics().catch(e => setMessage(e.message))}>Refresh</button></div>
-    {analytics ? <><p className="muted-note">Source: X API snapshots. Metrics reflect posts Meiter has successfully synced.</p><div className="metrics-grid">{Object.entries(analytics.totals || {}).map(([k,v]) => <article className="metric-card" key={k}><span className="metric-label">{k}</span><strong>{String(v)}</strong></article>)}</div></> : <div className="empty-state"><BarChart3/><h3>No synced analytics yet</h3><p>Sync your X posts from the Engagement Hub first.</p></div>}
+    {analytics ? <><p className="muted-note">Source: X API snapshots. Metrics reflect posts Meiter has successfully synced.</p><div className="metrics-grid">{Object.entries(analytics.totals || {}).map(([k,v]) => <article className="metric-card" key={k}><span className="metric-label">{k}</span><strong>{String(v)}</strong></article>)}</div><button className="primary-action compact" disabled={busy} onClick={analyzeAnalytics}>{busy ? "Analyzing..." : "Analyze with Qorvex"}</button>{analysis && <div className="knowledge-list"><div><BarChart3 size={16}/><span style={{whiteSpace:"pre-wrap"}}>{analysis}</span></div></div>}</> : <div className="empty-state"><BarChart3/><h3>No synced analytics yet</h3><p>Sync your X posts from the Engagement Hub first.</p></div>}
     {message && <p>{message}</p>}
   </section>;
 
