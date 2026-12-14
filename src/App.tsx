@@ -66,7 +66,15 @@ function App() {
       params.delete("xLoginTicket");
       window.history.replaceState({}, "", window.location.pathname + (params.toString() ? "?" + params.toString() : ""));
     } else if (params.has("xAuth")) {
-      setNotice("X sign-in was not completed. Please try again.");
+      const reason = params.get("xAuth") || "unknown";
+      const messages: Record<string, string> = {
+        cancelled: "X authorization was cancelled. No account was connected.",
+        invalid_state: "X authorization could not be verified. Please start again from Meiter.",
+        exchange_failed: "X approved the request, but Meiter could not exchange the authorization code. Check the X app callback URL and client credentials.",
+        profile_failed: "X authorization returned, but Meiter could not read your X profile. Please retry after the X profile request is corrected.",
+        unknown: "X sign-in did not complete. Please try again."
+      };
+      setNotice(messages[reason] || `X sign-in failed (${reason}). Please try again.`);
       params.delete("xAuth");
       window.history.replaceState({}, "", window.location.pathname + (params.toString() ? "?" + params.toString() : ""));
     }
@@ -74,12 +82,34 @@ function App() {
 
   useEffect(() => {
     let live = true;
-    fetch(`${API}/api/dashboard`).then(r => { if (!r.ok) throw new Error("API unavailable"); return r.json(); })
+    if (!authToken) {
+      fetch(`${API}/health`).then(r => { if (!r.ok) throw new Error("API unavailable"); return r.json(); })
+        .then(() => { if (live) setApiState("online"); })
+        .catch(() => { if (live) setApiState("offline"); })
+        .finally(() => { if (live) setLoading(false); });
+      return () => { live = false; };
+    }
+    fetch(`${API}/api/dashboard`, { headers: { Authorization: `Bearer ${authToken}` } })
+      .then(async r => {
+        const payload = await r.json();
+        if (r.status === 401) throw new Error(payload.error || "Your Meiter session has expired. Connect with X again.");
+        if (!r.ok) throw new Error(payload.error || "Could not load your workspace.");
+        return payload;
+      })
       .then((payload: DashboardData) => { if (live) { setData({ ...emptyData, ...payload, totals: { ...emptyData.totals, ...payload.totals }, usage: { ...emptyData.usage, ...payload.usage } }); setApiState("online"); } })
-      .catch(() => { if (live) setApiState("offline"); })
+      .catch(error => {
+        if (!live) return;
+        if (error instanceof Error && /session|sign in|account could not be found/i.test(error.message)) {
+          sessionStorage.removeItem("meiter_session");
+          setAuthToken("");
+          setData(emptyData);
+          setNotice(error.message);
+          setApiState("online");
+        } else setApiState("offline");
+      })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
-  }, []);
+  }, [authToken]);
 
   const title = section === "Dashboard" ? "Your Workspace" : section;
   const visibleNav = nav.filter(item => item.label.toLowerCase().includes(search.toLowerCase()));
