@@ -41,7 +41,11 @@ function App() {
   const [draft, setDraft] = useState("");
   const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState("");
-  const [authToken, setAuthToken] = useState(() => localStorage.getItem("meiter_session") || "");
+  const [authToken, setAuthToken] = useState(() => {
+    const saved = localStorage.getItem("meiter_session") || sessionStorage.getItem("meiter_session") || "";
+    if (saved) localStorage.setItem("meiter_session", saved);
+    return saved;
+  });
   const [xConnecting, setXConnecting] = useState(false);
   const [emailRequired, setEmailRequired] = useState(false);
   const [approvalEmail, setApprovalEmail] = useState("");
@@ -58,6 +62,7 @@ function App() {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "X sign-in failed.");
         localStorage.setItem("meiter_session", payload.token);
+        sessionStorage.removeItem("meiter_session");
         setAuthToken(payload.token);
         setEmailRequired(Boolean(payload.user?.emailRequired));
         setNotice("Connected to X successfully.");
