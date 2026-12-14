@@ -29,19 +29,30 @@ export default function QorvexPanel({ api, authToken }: Props) {
     if (knowledgeCount === 0) { setError("Your Knowledge Engine is empty. Add a note or import a document first."); return; }
     setBusy(true); setError(""); setMessage(""); setDraft("");
     try {
-      const response = await fetch(api + "/api/qorvex/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + authToken },
-        body: JSON.stringify({
-          mode: "draft_post",
-          message: "Create one original, ready-to-publish X post using my saved Knowledge Engine as the source. Choose one specific useful idea from my knowledge, write in my documented voice, do not invent facts or add claims not supported by my knowledge. Return only the post text, with no explanation or heading. The post must be between 270 and 280 characters, counting spaces and excluding line breaks."
-        })
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 45000);
+      let response: Response;
+      try {
+        response = await fetch(api + "/api/qorvex/chat", {
+          method: "POST",
+          signal: controller.signal,
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + authToken },
+          body: JSON.stringify({
+            mode: "draft_post",
+            message: "Create one original, ready-to-publish X post using my saved Knowledge Engine as the source. Choose one specific useful idea from my knowledge, write in my documented voice, do not invent facts or add claims not supported by my knowledge. Return only the post text, with no explanation or heading. The post must be between 270 and 280 characters, counting spaces and excluding line breaks."
+          })
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Qorvex could not generate a post.");
       setDraft(String(data.reply || "").trim());
-    } catch (e) { setError(e instanceof Error ? e.message : "Post generation failed."); }
-    finally { setBusy(false); }
+    } catch (e) {
+      setError(e instanceof DOMException && e.name === "AbortError"
+        ? "Qorvex took too long to respond. Please try again; the request was stopped."
+        : e instanceof Error ? e.message : "Post generation failed.");
+    } finally { setBusy(false); }
   }
 
   async function publish() {
