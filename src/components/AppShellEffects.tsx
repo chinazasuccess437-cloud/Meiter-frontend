@@ -8,21 +8,13 @@ export default function AppShellEffects() {
 
   useEffect(() => {
     let timer: number | undefined;
-    const reveal = () => {
-      setShowSplash(true);
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => setShowSplash(false), 2170);
-    };
-    const onVisibility = () => { if (document.visibilityState === "visible") reveal(); };
     const onOnline = () => setOnline(true);
     const onOffline = () => setOnline(false);
     timer = window.setTimeout(() => setShowSplash(false), 2170);
-    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
     return () => {
       window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
     };
