@@ -8,7 +8,7 @@ export default function KnowledgePanel({ api, authToken }: Props) {
   const [items, setItems] = useState<Item[]>([]);
   const [category, setCategory] = useState("experience");
   const [content, setContent] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -65,22 +65,28 @@ export default function KnowledgePanel({ api, authToken }: Props) {
     return notes;
   }
 
-  async function importFile() {
-    if (!selectedFile) return;
+  async function importFiles() {
+    if (!selectedFiles.length) return;
     setBusy(true); setMessage("");
     try {
-      if (selectedFile.size > 100000) throw new Error("This file is over the 100 KB import limit. Please split it into smaller files.");
-      const text = await selectedFile.text();
-      if (!text.trim()) throw new Error("This file appears to be empty or unreadable.");
-      const notes = splitIntoNotes(text);
-      if (!notes.length || notes.length > 80) throw new Error("This file is too large to import in one batch.");
-      const result = await call("/api/knowledge/bulk", "POST", { items: notes });
-      setSelectedFile(null);
+      if (selectedFiles.length > 4) throw new Error("Choose no more than four files.");
+      if (selectedFiles.some(file => file.size > 100000)) throw new Error("Each file must be 100 KB or smaller.");
+      const form = new FormData();
+      selectedFiles.forEach(file => form.append("files", file));
+      const response = await fetch(api + "/api/knowledge/upload", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + authToken },
+        body: form
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not import these documents.");
+      const names = selectedFiles.map(file => file.name).join(", ");
+      setSelectedFiles([]);
       if (fileRef.current) fileRef.current.value = "";
       await load();
-      setMessage("Imported " + result.imported + " knowledge notes from " + selectedFile.name + ".");
+      setMessage("Imported " + result.imported + " knowledge notes from " + result.files + " file(s): " + names + ".");
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Could not import this file.");
+      setMessage(e instanceof Error ? e.message : "Could not import these files.");
     } finally { setBusy(false); }
   }
 
@@ -108,13 +114,13 @@ export default function KnowledgePanel({ api, authToken }: Props) {
 
     <div className="knowledge-import">
       <div className="panel-heading"><div><Upload/><h2>Import a document</h2></div></div>
-      <p className="muted-note">Choose a .txt or .md file. Meiter will read it, split it into smaller notes and save them to your private knowledge library. No JSON formatting needed.</p>
+      <p className="muted-note">Choose up to four PDF, TXT or Markdown files. Meiter extracts readable text and saves it to your private knowledge library. Each file can be up to 100 KB. Scanned PDFs without selectable text are not supported yet.</p>
       <label className="file-upload-card">
         <FileText size={22}/>
-        <span><b>{selectedFile ? selectedFile.name : "Choose a document"}</b><small>{selectedFile ? Math.ceil(selectedFile.size / 1024) + " KB selected" : "TXT or Markdown · Up to 100 KB"}</small></span>
-        <input ref={fileRef} type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" onChange={e => setSelectedFile(e.target.files?.[0] || null)}/>
+        <span><b>{selectedFiles.length ? selectedFiles.map(file => file.name).join(", ") : "Choose up to four documents"}</b><small>{selectedFiles.length ? selectedFiles.length + " file(s) selected · " + Math.ceil(selectedFiles.reduce((sum, file) => sum + file.size, 0) / 1024) + " KB total" : "PDF, TXT or Markdown · Up to 4 files · 100 KB each"}</small></span>
+        <input ref={fileRef} type="file" accept=".pdf,.txt,.md,.markdown,application/pdf,text/plain,text/markdown" multiple onChange={e => setSelectedFiles(Array.from(e.target.files || []).slice(0, 4))}/>
       </label>
-      <button className="primary-action compact" disabled={busy || !selectedFile} onClick={importFile}><Upload size={16}/> {busy ? "Importing…" : "Import document"}</button>
+      <button className="primary-action compact" disabled={busy || !selectedFiles.length} onClick={importFiles}><Upload size={16}/> {busy ? "Importing…" : "Import files"}</button>
     </div>
 
     {message && <p role="status" className="knowledge-message">{message}</p>}
