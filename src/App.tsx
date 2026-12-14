@@ -35,6 +35,7 @@ function App() {
   const [search, setSearch] = useState("");
   const [period, setPeriod] = useState("7D");
   const [data, setData] = useState<DashboardData>(emptyData);
+  const [generatedPostCount, setGeneratedPostCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [apiState, setApiState] = useState<"checking" | "online" | "offline">("checking");
   const [notice, setNotice] = useState("");
@@ -116,6 +117,19 @@ function App() {
     return () => { live = false; };
   }, [authToken]);
 
+  const generatedCountKey = `meiter_generated_posts_${(data.handle || "account").toLowerCase()}`;
+  useEffect(() => {
+    const saved = Number(localStorage.getItem(generatedCountKey) || "0");
+    setGeneratedPostCount(Number.isFinite(saved) && saved >= 0 ? saved : 0);
+  }, [generatedCountKey]);
+  const handlePostGenerated = () => {
+    setGeneratedPostCount(current => {
+      const next = current + 1;
+      localStorage.setItem(generatedCountKey, String(next));
+      return next;
+    });
+  };
+
   const title = section === "Dashboard" ? (data.connected ? "Your X Workspace" : "Your Workspace") : section;
   const profileImage = data.profileImageUrl ? data.profileImageUrl.replace(/_normal(?=\.)/i, "_400x400") : null;
   const visibleNav = nav.filter(item => item.label.toLowerCase().includes(search.toLowerCase()));
@@ -167,7 +181,8 @@ function App() {
         {notice && <div className="notice"><span>{notice}</span><button onClick={()=>setNotice("")}><XIcon size={15}/></button></div>}
         {section==="Dashboard" && <>
           <section className="metrics-grid">
-            <Metric icon={FileText} label="Total Posts" value={data.connected?String(data.totals.posts):"—"} trend={data.connected?"Synced from X":"Connect X to view"} tone="blue"/>
+            <Metric icon={FileText} label="Total Posts" value={data.connected?String(data.totals.posts):"—"} trend={data.connected?"Published on X":"Connect X to view"} tone="blue"/>
+            <Metric icon={BrainCircuit} label="AI Posts Generated" value={String(generatedPostCount)} trend="Created with Qorvex" tone="purple"/>
             <Metric icon={UsersRound} label="Total Engagement" value={data.connected?String(data.totals.engagement):"—"} trend={data.connected?"Synced from X":"No analytics imported"} tone="purple"/>
             <Metric icon={TrendingUp} label="Impressions" value={data.connected?String(data.totals.impressions):"—"} trend={data.connected?"Synced from X":"No analytics imported"} tone="green"/>
             <article className="metric-card usage-card"><div className="metric-top"><span className="metric-icon yellow"><Zap size={20}/></span><span className="metric-label">API Usage</span></div><strong>{data.usage.used===null?"—":`${data.usage.used}%`}</strong><small className="metric-note">{data.usage.status}</small><div className="usage-ring"><span><Zap size={18}/></span></div></article>
@@ -175,7 +190,7 @@ function App() {
           <section className="dashboard-grid"><article className="panel performance-panel"><div className="panel-heading"><div><BarChart3/><h2>Performance Overview</h2></div><div className="period-tabs">{["7D","30D","90D","1Y"].map(p=><button key={p} className={period===p?"selected":""} onClick={()=>setPeriod(p)}>{p}</button>)}</div></div><Chart period={period}/></article><article className="panel quick-panel"><div className="panel-heading"><div><Zap/><h2>Quick Actions</h2></div></div><button className="primary-action" onClick={()=>setSection("Qorvex")}><BrainCircuit size={17}/> Generate from Knowledge</button><button className="secondary-action" onClick={()=>setSection("Schedule")}><CalendarDays size={17}/> Schedule Post</button><button className="secondary-action" onClick={()=>setSection("Analytics")}><BarChart3 size={17}/> View Analytics</button><button className="secondary-action" onClick={()=>setSection("Knowledge Engine")}><BrainCircuit size={17}/> Open Knowledge Engine</button></article></section>
           <section className="bottom-grid"><article className="panel activity-panel"><div className="panel-heading"><div><Activity/><h2>Recent Activity</h2></div><button className="text-action" onClick={()=>setSection("Posts & Threads")}>See all <ArrowRightIcon/></button></div>{data.recent.length?data.recent.map((item,i)=><div className="activity-row" key={i}><span className="activity-dot"><Check size={16}/></span><div><b>{item.title}</b><small>{item.detail}</small></div><time>{item.createdAt}</time></div>):<div className="empty-activity"><div className="empty-symbol"><Activity/></div><b>No activity yet</b><span>Your recent publishing and engagement activity will appear here after you connect X.</span></div>}</article></section>
         </>}
-        {section==="Qorvex" && <QorvexPanel api={API} authToken={authToken}/>}
+        {section==="Qorvex" && <QorvexPanel api={API} authToken={authToken} onPostGenerated={handlePostGenerated}/>}
         {section==="Posts & Threads" && <section className="panel page-panel"><div className="panel-heading"><div><Pencil/><h2>Your posts & threads</h2></div><button className="primary-action compact" onClick={()=>setSection("Qorvex")}><BrainCircuit size={16}/> Generate with Qorvex</button></div><div className="empty-state"><BrainCircuit/><h3>Start with your knowledge</h3><p>Qorvex turns the information in your private Knowledge Engine into an X post. Review it, then publish or schedule it.</p><button className="primary-action compact" onClick={()=>setSection("Qorvex")}>Generate with Qorvex</button></div></section>}
         {section==="Schedule" && <WorkflowPanel api={API} authToken={authToken} section="Schedule"/>}
         {section==="Analytics" && <WorkflowPanel api={API} authToken={authToken} section="Analytics"/>}
