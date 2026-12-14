@@ -2,11 +2,8 @@ import { useEffect, useState } from "react";
 import { BarChart3, CalendarDays, ShieldCheck, Zap } from "lucide-react";
 
 type Props = { api: string; authToken: string; section: "Schedule" | "Analytics" | "API Usage" };
-const postCharacterCount = (value: string) => Array.from(value).filter(ch => ch !== String.fromCharCode(10) && ch !== String.fromCharCode(13)).length;
 export default function WorkflowPanel({ api, authToken, section }: Props) {
   const [posts, setPosts] = useState<any[]>([]);
-  const [text, setText] = useState("");
-  const [when, setWhen] = useState("");
   const [analytics, setAnalytics] = useState<any>(null);
   const [analysis, setAnalysis] = useState("");
   const [daily, setDaily] = useState("0.25");
@@ -57,12 +54,7 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
 
   if (!authToken) return <section className="panel page-panel"><div className="empty-state"><ShieldCheck/><h3>Connect with X first</h3><p>Sign in to enable this workspace feature.</p></div></section>;
 
-  async function schedule() {
-    setBusy(true); setMessage("");
-    try { await request("/api/workflows/schedule", "POST", { text, scheduledAt: new Date(when).toISOString() }); setText(""); setWhen(""); setMessage("Scheduled. Meiter will publish it to X at your selected time."); await loadSchedule(); }
-    catch (e) { setMessage(e instanceof Error ? e.message : "Could not schedule."); }
-    finally { setBusy(false); }
-  }
+
   async function saveLimits() {
     try { await request("/api/workflows/usage/limits", "POST", { dailyUsd: Number(daily), monthlyUsd: Number(monthly) }); setMessage("Usage limits saved."); await loadUsage(); }
     catch (e) { setMessage(e instanceof Error ? e.message : "Could not save limits."); }
