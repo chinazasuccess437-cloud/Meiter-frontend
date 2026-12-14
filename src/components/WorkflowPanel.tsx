@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Activity, BarChart3, CalendarDays, Heart, ShieldCheck, Zap } from "lucide-react";
 
-type Props = { api: string; authToken: string; section: "Schedule" | "Analytics" | "Engagement" | "API Usage" };
+type Props = { api: string; authToken: string; section: "Schedule" | "Analytics" | "Engagement" | "API Usage" };\nconst postCharacterCount = (value: string) => value.replace(/[\\r\\n]/g, "").length;
 export default function WorkflowPanel({ api, authToken, section }: Props) {
   const [posts, setPosts] = useState<any[]>([]);
   const [text, setText] = useState("");
@@ -72,9 +72,9 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
 
   if (section === "Schedule") return <section className="panel page-panel knowledge-panel">
     <div className="panel-heading"><div><CalendarDays/><h2>Content calendar</h2></div><button className="secondary-action compact" onClick={() => loadSchedule().catch(e => setMessage(e.message))}>Refresh</button></div>
-    <textarea value={text} maxLength={280} onChange={e => setText(e.target.value)} placeholder="Write your post (280 characters maximum)..."/>
+    <textarea value={text} maxLength={280} onChange={e => setText(e.target.value)} placeholder="Write your post (270–280 characters)..."/>\n    <p className="muted-note">{postCharacterCount(text)}/270 minimum · {text.length}/280 total characters. Spaces count; line breaks are excluded from the minimum.</p>
     <input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)}/>
-    <button className="primary-action compact" disabled={busy || !text.trim() || !when} onClick={schedule}>{busy ? "Saving..." : "Schedule post"}</button>
+    <button className="primary-action compact" disabled={busy || !when || postCharacterCount(text)<270 || text.length>280} onClick={schedule}>{busy ? "Saving..." : "Schedule post"}</button>
     <p className="muted-note">Meiter publishes scheduled posts automatically. You can schedule up to 4 posts per day, with at least 1 hour between posting times.</p>
     <div className="knowledge-list">{posts.map(p => <div key={p.id}><CalendarDays size={16}/><span>{p.text}<br/><small>{new Date(p.scheduledAt).toLocaleString()} · {p.status}</small></span></div>)}</div>
     {message && <p>{message}</p>}
