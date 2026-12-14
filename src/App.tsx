@@ -41,7 +41,7 @@ function App() {
   const [draft, setDraft] = useState("");
   const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState("");
-  const [authToken, setAuthToken] = useState(() => sessionStorage.getItem("meiter_session") || "");
+  const [authToken, setAuthToken] = useState(() => localStorage.getItem("meiter_session") || "");
   const [xConnecting, setXConnecting] = useState(false);
   const [emailRequired, setEmailRequired] = useState(false);
   const [approvalEmail, setApprovalEmail] = useState("");
@@ -57,7 +57,7 @@ function App() {
       }).then(async response => {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "X sign-in failed.");
-        sessionStorage.setItem("meiter_session", payload.token);
+        localStorage.setItem("meiter_session", payload.token);
         setAuthToken(payload.token);
         setEmailRequired(Boolean(payload.user?.emailRequired));
         setNotice("Connected to X successfully.");
@@ -100,7 +100,7 @@ function App() {
       .catch(error => {
         if (!live) return;
         if (error instanceof Error && /session|sign in|account could not be found/i.test(error.message)) {
-          sessionStorage.removeItem("meiter_session");
+          localStorage.removeItem("meiter_session");
           setAuthToken("");
           setData(emptyData);
           setNotice(error.message);
