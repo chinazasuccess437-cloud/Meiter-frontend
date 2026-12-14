@@ -96,7 +96,7 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
         <button type="button" className="secondary-action compact" onClick={() => setDailyTimes(current => current.filter((_, i) => i !== index))}>Remove</button>
       </div>)}
       <button type="button" className="secondary-action compact" disabled={dailyTimes.length >= 4} onClick={() => setDailyTimes(current => [...current, ""])}>Add daily time</button>
-      <label>Timezone<input value={postingTimezone} onChange={e => setPostingTimezone(e.target.value)} placeholder="Africa/Lagos"/></label>
+      <label>Timezone<input value={postingTimezone} onChange={e => setPostingTimezone(e.target.value)} placeholder="Africa/Lagos (Nigeria)"/></label>
       <h3>Automatic reply delay</h3>
       <p className="muted-note">Set how long Meiter should wait before publishing a prepared reply. The delay starts at 5 minutes. Automatic replies remain unavailable until X grants Meiter access to read comments and mentions.</p>
       <div className="schedule-time-row">
