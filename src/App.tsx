@@ -3,7 +3,7 @@ import QorvexPanel from "./components/QorvexPanel";
 import WorkflowPanel from "./components/WorkflowPanel";
 import KnowledgePanel from "./components/KnowledgePanel";
 import AppShellEffects from "./components/AppShellEffects";
-import { DualArcSpinner } from "./components/LoadingPrimitives";
+import { DualArcSpinner, SkeletonShimmerCard } from "./components/LoadingPrimitives";
 import {
   Activity, BarChart3, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
   CircleHelp, Command, Heart, Home, Menu, Pencil,
@@ -111,7 +111,7 @@ function App() {
     {sidebarOpen && <button className="scrim" onClick={()=>setSidebarOpen(false)} aria-label="Close navigation"/>}
     <main className="main-area">
       <header className="topbar"><button className="mobile-menu" onClick={()=>setSidebarOpen(true)} aria-label="Open menu"><Menu/></button><div className="search-box"><Search size={19}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search posts, analytics, or features..."/><kbd><Command size={11}/> K</kbd></div><div className="top-actions"><button className="icon-button" aria-label="Notifications" onClick={()=>setNotice("You're all caught up.")}><Bell size={20}/></button><div className="top-avatar">M</div></div></header>
-      <div className="content">
+      <div className="content">\n        {loading && <SkeletonShimmerCard/>}
         <div className="welcome-row"><div><div className="eyebrow">YOUR PERSONAL X WORKSPACE</div><h1>{title} <span className="wave">{section==="Dashboard"?"✦":""}</span></h1><p>{section==="Dashboard"?"Your personal X workspace. Sign in to save your work and connect your X account when ready.":`Manage your ${section.toLowerCase()} in one place.`}</p></div><div className={`connection-card ${data.connected?"connected":""}`}><span className="connection-check">{data.connected?<Check/>:<ShieldCheck/>}</span><div><b>{data.connected?"X Account Connected":"X Account Not Connected"}</b><small>{data.handle || "@ChinazaJos10 · Connect to get started"}</small></div><button onClick={data.connected?()=>setSection("Settings"):connectWithX} disabled={xConnecting}>{xConnecting?"Connecting…":data.connected?"Manage Account":"Connect with X"} <ChevronRight size={15}/></button></div></div>
         {notice && <div className="notice"><span>{notice}</span><button onClick={()=>setNotice("")}><XIcon size={15}/></button></div>}
         {section==="Dashboard" && <>
