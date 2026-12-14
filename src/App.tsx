@@ -40,6 +40,7 @@ function App() {
   const [composerOpen, setComposerOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [saved, setSaved] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [notice, setNotice] = useState("");
   const [authToken, setAuthToken] = useState(() => {
     const saved = localStorage.getItem("meiter_session") || sessionStorage.getItem("meiter_session") || "";
@@ -135,7 +136,30 @@ function App() {
       setNotice(error instanceof Error ? error.message : "Could not save email.");
     }
   };
-  const saveDraft = () => { if (!draft.trim()) return; setSaved(true); setNotice("Draft saved in this session. Connect your account and storage to sync it."); setComposerOpen(false); };
+  const saveDraft = () => { if (!draft.trim()) return; setSaved(true); setNotice("Draft saved in this session."); setComposerOpen(false); };
+  const publishDraft = async () => {
+    if (!draft.trim() || !authToken || publishing) return;
+    setPublishing(true);
+    setNotice("");
+    try {
+      const response = await fetch(`${API}/api/workflows/publish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ text: draft.trim() })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Meiter could not publish this post.");
+      setDraft("");
+      setSaved(false);
+      setComposerOpen(false);
+      setData(current => ({ ...current, totals: { ...current.totals, posts: current.totals.posts + 1 } }));
+      setNotice(payload.message || "Your post was published to X.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Publishing failed. Your post was not confirmed as published.");
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   return <div className="app-shell">    <AppShellEffects/>
     <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
@@ -169,7 +193,7 @@ function App() {
         {section==="Settings" && <section className="settings-grid"><article className="panel setting-card"><div className="panel-heading"><div><UserRound/><h2>X account</h2></div></div><p>Connect your own X account using official authorization. Meiter will not ask you to paste API secrets into the dashboard.</p>{emailRequired && <div className="email-capture"><label htmlFor="approval-email">Email for approvals and account notifications</label><input id="approval-email" type="email" value={approvalEmail} onChange={e=>setApprovalEmail(e.target.value)} placeholder="you@example.com"/><button className="primary-action compact" onClick={saveApprovalEmail}>Save email and send verification</button></div>}<button className="primary-action compact" onClick={connectWithX} disabled={xConnecting}><ShieldCheck size={16}/> {xConnecting?"Connecting to X…":"Connect with X"}</button></article><article className="panel setting-card"><div className="panel-heading"><div><ShieldCheck/><h2>Privacy & security</h2></div></div><p>Tokens will be stored encrypted on the backend. Publishing and reply permissions will be limited to the access you authorize.</p></article><article className="panel setting-card"><div className="panel-heading"><div><CircleHelp/><h2>Workspace status</h2></div></div><p>Backend: <b>{apiState}</b><br/>X connection: <b>{data.connected?"Connected":"Not connected"}</b><br/>Data mode: <b>Live integration pending</b></p></article></section>}
       </div>
     </main>
-    {composerOpen && <div className="modal-backdrop" onClick={()=>setComposerOpen(false)}><div className="composer-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CONTENT STUDIO</span><h2>Create a post</h2></div><button className="icon-button" onClick={()=>setComposerOpen(false)}><XIcon/></button></div><textarea autoFocus value={draft} onChange={e=>{setDraft(e.target.value);setSaved(false);}} placeholder="What do you want to share? Write in your own voice..."/><div className="composer-foot"><span>{draft.length}/280 characters · Draft only</span><button className="primary-action compact" onClick={saveDraft} disabled={!draft.trim()}><Send size={15}/> Save draft</button></div>{saved&&<p className="success-line"><Check size={15}/> Draft saved</p>}</div></div>}
+    {composerOpen && <div className="modal-backdrop" onClick={()=>setComposerOpen(false)}><div className="composer-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CONTENT STUDIO</span><h2>Create a post</h2></div><button className="icon-button" onClick={()=>setComposerOpen(false)}><XIcon/></button></div><textarea autoFocus value={draft} onChange={e=>{setDraft(e.target.value);setSaved(false);}} placeholder="What do you want to share? Write in your own voice..."/><div className="composer-foot"><span>{draft.length}/280 characters</span><div className="composer-actions"><button className="secondary-action compact" onClick={saveDraft} disabled={!draft.trim() || publishing}>Save draft</button><button className="primary-action compact" onClick={publishDraft} disabled={!draft.trim() || draft.length>280 || !authToken || publishing}>{publishing?"Publishing…":<><Send size={15}/> Publish to X</>}</button></div></div>{saved&&<p className="success-line"><Check size={15}/> Draft saved</p>}</div></div>}
     {loading && <div className="loading-indicator"><DualArcSpinner size={18}/> Connecting to Meiter</div>}
   </div>;
 }
