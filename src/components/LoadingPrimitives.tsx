@@ -1,4 +1,4 @@
-import { CSSProperties } from "react";
+import type { CSSProperties } from "react";
 
 export function DualArcSpinner({ size = 40 }: { size?: number }) {
   return <svg className="dual-arc-spinner" width={size} height={size} viewBox="0 0 40 40" role="status" aria-label="Loading">
