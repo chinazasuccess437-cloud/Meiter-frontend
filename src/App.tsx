@@ -14,6 +14,7 @@ import {
 type Section = "Dashboard" | "Qorvex" | "Posts & Threads" | "Schedule" | "Analytics" | "Engagement" | "Knowledge Engine" | "API Usage" | "Settings";
 type DashboardData = { connected: boolean; handle: string | null; profileImageUrl?: string | null; totals: { posts: number; engagement: number; impressions: number }; usage: { used: number | null; limit: number | null; currency: string; status: string }; recent: Array<{ title: string; detail: string; createdAt: string }> };
 const API = (import.meta.env.VITE_API_BASE_URL || "https://meiter-backend.onrender.com").replace(/\/$/, "");
+const postCharacterCount = (value: string) => Array.from(value).filter(ch => ch !== String.fromCharCode(10) && ch !== String.fromCharCode(13)).length;
 const nav: Array<{ label: Section; icon: typeof Home }> = [
   { label: "Dashboard", icon: Home }, { label: "Qorvex", icon: BrainCircuit }, { label: "Posts & Threads", icon: Pencil },
   { label: "Schedule", icon: CalendarDays }, { label: "Analytics", icon: BarChart3 },
