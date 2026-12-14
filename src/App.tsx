@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import QorvexPanel from "./components/QorvexPanel";
 import WorkflowPanel from "./components/WorkflowPanel";
+import KnowledgePanel from "./components/KnowledgePanel";
 import {
   Activity, BarChart3, Bell, BrainCircuit, CalendarDays, Check, ChevronRight,
   CircleHelp, Command, Heart, Home, Menu, MessageCircle, Pencil,
@@ -129,7 +130,7 @@ function App() {
         {section==="Schedule" && <WorkflowPanel api={API} authToken={authToken} section="Schedule"/>}
         {section==="Analytics" && <WorkflowPanel api={API} authToken={authToken} section="Analytics"/>}
         {section==="Engagement" && <WorkflowPanel api={API} authToken={authToken} section="Engagement"/>}
-        {section==="Knowledge Engine" && <section className="panel page-panel knowledge-panel"><div className="panel-heading"><div><BrainCircuit/><h2>Personal Knowledge Engine</h2></div><span className="status-pill">Private workspace</span></div><p className="section-copy">Give Meiter the context it needs to write in your voice. It should never invent your experiences, opinions or achievements.</p><textarea value={knowledge} onChange={e=>setKnowledge(e.target.value)} placeholder="Add an experience, opinion, lesson, project detail or belief..."/><button className="primary-action compact" onClick={addKnowledge}><Plus size={16}/> Add knowledge</button><div className="knowledge-list">{knowledgeItems.map((item,i)=><div key={i}><Sparkles size={16}/><span>{item}</span></div>)}</div><small className="muted-note">Sign in to save personal knowledge securely. Qorvex will use saved notes to ground drafts in your real experience.</small></section>}
+        {section==="Knowledge Engine" && <KnowledgePanel api={API} authToken={authToken}/>}
         {section==="API Usage" && <WorkflowPanel api={API} authToken={authToken} section="API Usage"/>}
         {section==="Settings" && <section className="settings-grid"><article className="panel setting-card"><div className="panel-heading"><div><UserRound/><h2>X account</h2></div></div><p>Connect your own X account using official authorization. Meiter will not ask you to paste API secrets into the dashboard.</p>{emailRequired && <div className="email-capture"><label htmlFor="approval-email">Email for approvals and account notifications</label><input id="approval-email" type="email" value={approvalEmail} onChange={e=>setApprovalEmail(e.target.value)} placeholder="you@example.com"/><button className="primary-action compact" onClick={saveApprovalEmail}>Save email and send verification</button></div>}<button className="primary-action compact" onClick={connectWithX} disabled={xConnecting}><ShieldCheck size={16}/> {xConnecting?"Connecting to X…":"Connect with X"}</button></article><article className="panel setting-card"><div className="panel-heading"><div><ShieldCheck/><h2>Privacy & security</h2></div></div><p>Tokens will be stored encrypted on the backend. Publishing and reply permissions will be limited to the access you authorize.</p></article><article className="panel setting-card"><div className="panel-heading"><div><CircleHelp/><h2>Workspace status</h2></div></div><p>Backend: <b>{apiState}</b><br/>X connection: <b>{data.connected?"Connected":"Not connected"}</b><br/>Data mode: <b>Live integration pending</b></p></article></section>}
       </div>
