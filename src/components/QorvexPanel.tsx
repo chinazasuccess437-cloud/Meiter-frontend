@@ -39,7 +39,7 @@ export default function QorvexPanel({ api, authToken }: Props) {
           headers: { "Content-Type": "application/json", Authorization: "Bearer " + authToken },
           body: JSON.stringify({
             mode: "draft_post",
-            message: "Create one original, ready-to-publish X post using my saved Knowledge Engine as the source. Choose one specific useful idea from my knowledge, write in my documented voice, do not invent facts or add claims not supported by my knowledge. Return only the post text, with no explanation or heading. The post must be between 270 and 280 characters, counting spaces and excluding line breaks."
+            message: "Create one original, ready-to-publish X post using my saved Knowledge Engine as the source. Choose one specific useful idea from my knowledge, write in my documented voice, do not invent facts or add claims not supported by my knowledge. Return only the post text, with no explanation or heading. The post must be between 1 and 280 characters, counting spaces and line breaks."
           })
         });
       } finally {
@@ -56,7 +56,7 @@ export default function QorvexPanel({ api, authToken }: Props) {
   }
 
   async function publish() {
-    if (!draft.trim() || countPost(draft) < 270 || draft.length > 280) { setError("The post must contain 270–280 characters. Spaces count; line breaks do not count toward the minimum."); return; }
+    if (!draft.trim() || Array.from(draft.trim()).length > 280) { setError("Write at least 1 character and no more than 280 characters."); return; }
     setPublishing(true); setError(""); setMessage("");
     try {
       const controller = new AbortController();
@@ -91,7 +91,7 @@ export default function QorvexPanel({ api, authToken }: Props) {
   }
 
   async function schedule() {
-    if (!scheduledAt || !draft.trim() || countPost(draft) < 270 || draft.length > 280) { setError("Choose a time and make sure the post contains 270–280 characters."); return; }
+    if (!scheduledAt || !draft.trim() || Array.from(draft.trim()).length > 280) { setError("Choose a time and enter a post containing 1–280 characters."); return; }
     setPublishing(true); setError(""); setMessage("");
     try {
       const response = await fetch(api + "/api/workflows/schedule", {
@@ -119,15 +119,15 @@ export default function QorvexPanel({ api, authToken }: Props) {
     {draft && <div className="knowledge-entry">
       <h3>Review your generated post</h3>
       <textarea value={draft} onChange={e => setDraft(e.target.value)} maxLength={280}/>
-      <p className="muted-note">{countPost(draft)}/270 minimum · {draft.length}/280 total characters. Spaces count; line breaks are excluded from the minimum.</p>
+      <p className="muted-note">{Array.from(draft.trim()).length}/280 characters. Minimum 1; maximum 280.</p>
       <div className="composer-actions">
         <button className="secondary-action compact" onClick={generate} disabled={busy || publishing}><RefreshCw size={15}/> Regenerate</button>
         <button className="primary-action compact" onClick={publish} disabled={publishing || busy}><Send size={15}/> {publishing ? "Publishing…" : "Publish to X"}</button>
       </div>
-      {(countPost(draft) < 270 || draft.length > 280) && <p className="muted-note" role="status">Publishing is not ready: this post currently has {countPost(draft)} counted characters and {draft.length} total characters. It must have at least 270 characters (excluding line breaks) and no more than 280 total. Edit the post or regenerate it, then publish.</p>}
+      {(!draft.trim() || Array.from(draft.trim()).length > 280) && <p className="muted-note" role="status">This post must contain 1–280 characters. Edit the post before publishing.</p>}
       <div className="schedule-time-row">
         <label>Schedule this post<input type="datetime-local" value={scheduledAt} onChange={e => setScheduledAt(e.target.value)}/></label>
-        <button className="secondary-action compact" onClick={schedule} disabled={publishing || !scheduledAt || countPost(draft)<270 || draft.length>280}><CalendarDays size={15}/> Schedule</button>
+        <button className="secondary-action compact" onClick={schedule} disabled={publishing || !scheduledAt || !draft.trim() || Array.from(draft.trim()).length>280}><CalendarDays size={15}/> Schedule</button>
       </div>
     </div>}
     {error && <p role="alert" className="error-line">{error}</p>}
