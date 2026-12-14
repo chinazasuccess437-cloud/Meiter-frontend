@@ -73,8 +73,8 @@ export default function WorkflowPanel({ api, authToken, section }: Props) {
       <label>Timezone<input value={postingTimezone} onChange={e => setPostingTimezone(e.target.value)} placeholder="Africa/Lagos (Nigeria)"/></label>
       <button className="primary-action compact" disabled={busy} onClick={savePreferences}>{busy ? "Saving..." : "Save posting times"}</button>
     </div>
-    <p className="muted-note">Create posts in Qorvex using your saved Knowledge Engine. Review the generated post there, then schedule it from the Qorvex Post Studio. Meiter publishes approved scheduled posts automatically.</p>
-    <div className="knowledge-list">{posts.map(p => <div key={p.id}><CalendarDays size={16}/><span>{p.text}<br/><small>{new Date(p.scheduledAt).toLocaleString()} · {p.status}</small></span></div>)}</div>
+    <p className="muted-note">Create posts in Qorvex using your saved Knowledge Engine. Review the generated post there, then schedule it from the Qorvex Post Studio. Scheduling is your approval. Meiter publishes automatically at the selected time; no second approval is needed.</p>
+    <div className="knowledge-list">{posts.map(p => <div key={p.id}><CalendarDays size={16}/><span>{p.text}<br/><small>{new Date(p.scheduledAt).toLocaleString()} · Status: {({ scheduled: "Scheduled — awaiting publish time", publishing: "Publishing to X…", published: "Published on X", publish_failed: "Publishing failed — check the email notification", cancelled: "Cancelled" } as Record<string, string>)[p.status] || p.status}</small></span></div>)}</div>
     {message && <p>{message}</p>}
   </section>;
 
