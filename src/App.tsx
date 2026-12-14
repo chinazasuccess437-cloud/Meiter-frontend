@@ -189,5 +189,4 @@ function App() {
   </div>;
 }
 function ArrowRightIcon() { return <ChevronRight size={15}/>; }
-function XBrand() { return <span className="x-brand">𝕏</span>; }
 export default App;
